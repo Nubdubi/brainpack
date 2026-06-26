@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Platform:README:README.md",
+      "Programming language:C#:*.sln/*.csproj"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "Program.cs"
+    ],
+    "filesScanned": [
+      "App.csproj",
+      "README.md"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/csharp"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "C#",
+      "reason": "solution or project file exists",
+      "source": "*.sln/*.csproj",
+      "status": "Detected"
+    }
+  ],
+  "hash": "1bbfecdf1e1705407c7699d9809757e80253b7d2135bf9420d87d0257a4fd9ab",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/csharp",
+  "warnings": []
+}

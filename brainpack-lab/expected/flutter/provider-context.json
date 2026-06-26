@@ -1,0 +1,15 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Programming language: Dart: Programming language: Dart Status: Detected Confidence: 100 Source: pubspec.yaml Reason: pubspec.yaml exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Framework: Flutter: Framework: Flutter Status: Detected Confidence: 100 Source: pubspec.yaml Reason: flutter section found\n- [context] README.md: # Flutter Lab\n- [dependency] pubspec.yaml: name: flutter_lab dependencies: flutter: sdk: flutter\n- [context] Directory structure: dir:android dir:ios dir:lib file:README.md file:pubspec.yaml",
+  "contextId": "06c9bf5fafb4df54d1cc651c0eba510d9707744eef3891f1ff36fd87a022724c",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "89c753dee27a07a91c5acb71a49604bf537ea41062852e437de713463743acab",
+  "provider": "generic",
+  "unitIds": [
+    "ku_08971c790e30354b",
+    "ku_3a800073add7ed53",
+    "ku_62a14f5f82cc5e99",
+    "ku_46c4da5401e46fad",
+    "ku_8f3e722ef3b32060",
+    "ku_62ef10d1649cb94a"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Programming language: Go: Programming language: Go Status: Detected Confidence: 100 Source: go.mod Reason: go.mod exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] README.md: # Go Lab\n- [dependency] go.mod: module example.com/go-lab go 1.22\n- [context] Directory structure: file:README.md file:go.mod file:main.go",
+  "contextId": "9394b83427c903ae87c9f73a4d97662f0664bc1b989bdd192e84766ed8e247a0",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "72be4b1be19e02d9bd3296c07f116dce85e832909677f3d78b6178cf1dc2baa4",
+  "provider": "generic",
+  "unitIds": [
+    "ku_261cd9bd8174dbe4",
+    "ku_3a800073add7ed53",
+    "ku_46c4da5401e46fad",
+    "ku_5629f575ff9a7639",
+    "ku_f6aeed112d055efb"
+  ]
+}

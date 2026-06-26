@@ -1,0 +1,89 @@
+[
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# C# Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "ea384f63b81fa8b2512b5d501c04811434d9042e31e29750cc056791bfbf8ef0",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# C# Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "file:App.csproj\nfile:Program.cs\nfile:README.md",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "07146766ee44326ead17b0b40ddbdaaca4ddcdd9ef37c491d9fdc82f3bb6061d",
+    "id": "ku_c7d1cf67531064e2",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "file:App.csproj file:Program.cs file:README.md",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Programming language: C#\nStatus: Detected\nConfidence: 100\nSource: *.sln/*.csproj\nReason: solution or project file exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "ef03d8f5d44c5880ac0ef12f07d919cf3ce40857e08fc5690ae67f5cc9ac8486",
+    "id": "ku_d4c7d7a0e07075db",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "*.sln/*.csproj",
+    "summary": "Programming language: C# Status: Detected Confidence: 100 Source: *.sln/*.csproj Reason: solution or project file exists",
+    "tags": [
+      "programming_language",
+      "c#"
+    ],
+    "title": "Programming language: C#",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

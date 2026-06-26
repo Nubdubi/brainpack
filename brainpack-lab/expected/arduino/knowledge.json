@@ -1,0 +1,132 @@
+[
+  {
+    "confidence": 1,
+    "content": "dir:src\nfile:README.md\nfile:platformio.ini",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "6e7313abe7e58fe87c8b95d73c38e8d60b76b2f4a81c652ef519a713ad149e67",
+    "id": "ku_36c3e26391e4f1d3",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "dir:src file:README.md file:platformio.ini",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# Arduino Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "5550657ad08fe87be9f4b5fbf1939e36a3f81f8c6f7fbd75afd9f071e44feb51",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# Arduino Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: Arduino\nStatus: Detected\nConfidence: 100\nSource: platformio.ini\nReason: arduino framework found",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "20b10492b3d0f74a4ccbdf012017f979071c4fec24eed659969b31bc4fa6343b",
+    "id": "ku_8842d36b87c4ee83",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "platformio.ini",
+    "summary": "Platform: Arduino Status: Detected Confidence: 100 Source: platformio.ini Reason: arduino framework found",
+    "tags": [
+      "platform",
+      "arduino"
+    ],
+    "title": "Platform: Arduino",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: PlatformIO\nStatus: Detected\nConfidence: 100\nSource: platformio.ini\nReason: platformio.ini exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "4e24c693a6454331f536116ac6406cdb9bbdf0e5605e2a3982ace8e4952912fb",
+    "id": "ku_a5cc8d75abd31239",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "platformio.ini",
+    "summary": "Platform: PlatformIO Status: Detected Confidence: 100 Source: platformio.ini Reason: platformio.ini exists",
+    "tags": [
+      "platform",
+      "platformio"
+    ],
+    "title": "Platform: PlatformIO",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "[env:uno]\nplatform = atmelavr\nframework = arduino\nboard = uno",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "9a3532cb2fdb40d7dcade03d0a0f853a05f9fa3cc418a8e63bb9ceb1756c9134",
+    "id": "ku_d298bc4cb6dfb190",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "platformio.ini",
+    "summary": "[env:uno] platform = atmelavr framework = arduino board = uno",
+    "tags": [
+      "platformio-ini"
+    ],
+    "title": "platformio.ini",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

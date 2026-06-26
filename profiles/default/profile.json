@@ -1,0 +1,20 @@
+{
+  "id": "default",
+  "name": "Default",
+  "description": "Stable default profile using balanced BrainPack context preferences.",
+  "priorityKnowledgeTypes": ["architecture", "decision", "coding_rule", "workflow", "dependency", "testing", "security", "context"],
+  "preferredContextSections": ["Project", "Architecture", "Rules", "Decisions", "Workflows", "Dependencies", "Testing", "Security"],
+  "optimizationWeights": {
+    "architecture": 3,
+    "decision": 3,
+    "coding_rule": 2,
+    "workflow": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "priority",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 12000,
+    "maxUnits": 80
+  }
+}

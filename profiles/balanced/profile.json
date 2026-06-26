@@ -1,0 +1,21 @@
+{
+  "id": "balanced",
+  "name": "Balanced",
+  "description": "General-purpose profile for broad project understanding with moderate compression.",
+  "priorityKnowledgeTypes": ["architecture", "decision", "coding_rule", "business_rule", "workflow", "dependency", "testing", "security"],
+  "preferredContextSections": ["Architecture", "Business Rules", "Coding Rules", "Decisions", "Workflows", "Dependencies", "Testing"],
+  "optimizationWeights": {
+    "architecture": 3,
+    "decision": 3,
+    "coding_rule": 3,
+    "business_rule": 2,
+    "workflow": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "priority",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 12000,
+    "maxUnits": 80
+  }
+}

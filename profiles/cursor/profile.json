@@ -1,0 +1,21 @@
+{
+  "id": "cursor",
+  "name": "Cursor",
+  "description": "Editor-assistant profile focused on coding rules, dependencies, tools, and tests.",
+  "priorityKnowledgeTypes": ["coding_rule", "dependency", "tool", "testing", "architecture", "workflow", "decision"],
+  "preferredContextSections": ["Coding Rules", "Dependencies", "Tools", "Testing", "Architecture"],
+  "optimizationWeights": {
+    "coding_rule": 4,
+    "dependency": 3,
+    "tool": 3,
+    "testing": 3,
+    "architecture": 2
+  },
+  "compressionStrategy": "compact",
+  "ordering": "priority",
+  "excludedKnowledgeTypes": ["memory"],
+  "maximumContextBudget": {
+    "estimatedTokens": 9000,
+    "maxUnits": 65
+  }
+}

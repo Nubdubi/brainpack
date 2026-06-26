@@ -1,0 +1,14 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Programming language: Python: Programming language: Python Status: Detected Confidence: 100 Source: requirements.txt/pyproject.toml Reason: Python dependency file exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] README.md: # Python Lab\n- [dependency] pyproject.toml: [project] name = \"python-lab\" version = \"0.1.0\"\n- [context] Directory structure: file:README.md file:main.py file:pyproject.toml",
+  "contextId": "784a3cb70b6e668e15a129aa5b570539fcaf3bd64616de51ac89d2a6b36d126d",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "39891a57700aab523e1254bf350129bf631ff7106f12f6b35975af4465bbce48",
+  "provider": "generic",
+  "unitIds": [
+    "ku_048e04240a0bd404",
+    "ku_3a800073add7ed53",
+    "ku_46c4da5401e46fad",
+    "ku_72111914a38f8380",
+    "ku_cd0c2dd9c77489ad"
+  ]
+}

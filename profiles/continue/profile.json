@@ -1,0 +1,21 @@
+{
+  "id": "continue",
+  "name": "Continue",
+  "description": "IDE workflow profile balancing implementation rules, tools, workflows, and project context.",
+  "priorityKnowledgeTypes": ["coding_rule", "tool", "workflow", "architecture", "dependency", "context", "testing"],
+  "preferredContextSections": ["Coding Rules", "Tools", "Workflows", "Architecture", "Context", "Testing"],
+  "optimizationWeights": {
+    "coding_rule": 4,
+    "tool": 3,
+    "workflow": 3,
+    "architecture": 2,
+    "context": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "priority",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 10000,
+    "maxUnits": 70
+  }
+}

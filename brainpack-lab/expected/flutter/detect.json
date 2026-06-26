@@ -1,0 +1,51 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:Flutter:pubspec.yaml",
+      "Platform:README:README.md",
+      "Programming language:Dart:pubspec.yaml"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "android",
+      "ios",
+      "lib"
+    ],
+    "filesScanned": [
+      "README.md",
+      "pubspec.yaml"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/flutter"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "Flutter",
+      "reason": "flutter section found",
+      "source": "pubspec.yaml",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "Dart",
+      "reason": "pubspec.yaml exists",
+      "source": "pubspec.yaml",
+      "status": "Detected"
+    }
+  ],
+  "hash": "22b2701912ab09bffc7c73617fafed39a38705c1100e5ddcd767b44d5ab8e575",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/flutter",
+  "warnings": []
+}

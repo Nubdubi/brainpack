@@ -1,0 +1,13 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Framework: Unity: Framework: Unity Status: Detected Confidence: 100 Source: ProjectSettings.asset Reason: Unity ProjectSettings asset exists\n- [context] README.md: # Unity Lab\n- [context] Directory structure: dir:Assets file:ProjectSettings.asset file:README.md",
+  "contextId": "3422bfec454f824d2d0a6c21939114a4fc329cdb33e37ecd4902349ef7eef911",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "5d747d54b14fad4f48229181dd32bf0ff6ad0b7530663a713272fce1184f5fd4",
+  "provider": "generic",
+  "unitIds": [
+    "ku_3a800073add7ed53",
+    "ku_3f0e670d269506ea",
+    "ku_46c4da5401e46fad",
+    "ku_cf18800849be8bdf"
+  ]
+}

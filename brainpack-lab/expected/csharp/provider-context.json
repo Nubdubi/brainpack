@@ -1,0 +1,13 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Programming language: C#: Programming language: C# Status: Detected Confidence: 100 Source: *.sln/*.csproj Reason: solution or project file exists\n- [context] README.md: # C# Lab\n- [context] Directory structure: file:App.csproj file:Program.cs file:README.md",
+  "contextId": "8b1bf42ec4788a46673882318276ebe5e7951200318819709ff9e357b1fb81e4",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "90339917554b809fd49d46945f4446c3b04eb5ab2da9aa34a3ad146e391d5dc3",
+  "provider": "generic",
+  "unitIds": [
+    "ku_3a800073add7ed53",
+    "ku_d4c7d7a0e07075db",
+    "ku_46c4da5401e46fad",
+    "ku_c7d1cf67531064e2"
+  ]
+}

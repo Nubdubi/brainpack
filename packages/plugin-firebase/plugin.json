@@ -1,0 +1,22 @@
+{
+  "id": "firebase",
+  "name": "BrainPack Firebase Plugin",
+  "version": "0.1.1",
+  "brainpackVersion": "0.1.1",
+  "description": "Official deterministic Firebase technology plugin for BrainPack.",
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "repository": "https://github.com/brainpack/brainpack",
+  "keywords": ["brainpack", "plugin", "firebase", "backend"],
+  "languages": [],
+  "frameworks": [],
+  "platforms": ["firebase"],
+  "capabilities": ["detect", "extract", "validate", "document"],
+  "dependencies": [],
+  "optionalDependencies": [],
+  "supportedProviders": ["generic", "codex", "chatgpt", "claude", "gemini", "cursor", "windsurf"],
+  "supportedOperatingSystems": ["darwin", "linux", "win32"],
+  "minimumEngineVersion": "0.1.1",
+  "status": "Official"
+}

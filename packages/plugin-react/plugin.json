@@ -1,0 +1,22 @@
+{
+  "id": "react",
+  "name": "BrainPack React Plugin",
+  "version": "0.1.1",
+  "brainpackVersion": "0.1.1",
+  "description": "Official deterministic React framework plugin for BrainPack.",
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "repository": "https://github.com/brainpack/brainpack",
+  "keywords": ["brainpack", "plugin", "react", "frontend"],
+  "languages": ["JavaScript", "TypeScript"],
+  "frameworks": ["React"],
+  "platforms": [],
+  "capabilities": ["detect", "extract", "validate", "document"],
+  "dependencies": [],
+  "optionalDependencies": [],
+  "supportedProviders": ["generic", "codex", "chatgpt", "claude", "gemini", "cursor", "windsurf"],
+  "supportedOperatingSystems": ["darwin", "linux", "win32"],
+  "minimumEngineVersion": "0.1.1",
+  "status": "Official"
+}

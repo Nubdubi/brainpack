@@ -1,0 +1,36 @@
+{
+  "name": "@brainpack/cli-ui",
+  "version": "0.1.1",
+  "description": "Unified deterministic BrainPack CLI rendering components.",
+  "type": "module",
+  "main": "dist/renderer.js",
+  "types": "dist/renderer.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git",
+    "directory": "packages/cli-ui"
+  },
+  "keywords": ["brainpack", "cli", "ui", "renderer"],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": ["dist", "package.json", "README.md", "LICENSE", "CHANGELOG.md", "src", "tests"],
+  "exports": {
+    ".": {
+      "types": "./dist/renderer.d.ts",
+      "import": "./dist/renderer.js"
+    }
+  }
+}

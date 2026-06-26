@@ -1,0 +1,195 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+
+  packages/acceptance: {}
+
+  packages/classifier: {}
+
+  packages/cli:
+    dependencies:
+      '@brainpack/acceptance':
+        specifier: workspace:*
+        version: link:../acceptance
+      '@brainpack/classifier':
+        specifier: workspace:*
+        version: link:../classifier
+      '@brainpack/detector':
+        specifier: workspace:*
+        version: link:../detector
+      '@brainpack/extractor':
+        specifier: workspace:*
+        version: link:../extractor
+      '@brainpack/optimizer':
+        specifier: workspace:*
+        version: link:../optimizer
+      '@brainpack/pdk':
+        specifier: workspace:*
+        version: link:../pdk
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+      '@brainpack/plugin-runtime':
+        specifier: workspace:*
+        version: link:../plugin-runtime
+      '@brainpack/profiles':
+        specifier: workspace:*
+        version: link:../profiles
+      '@brainpack/reference-engine':
+        specifier: workspace:*
+        version: link:../reference-engine
+      '@brainpack/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+
+  packages/cli-ui: {}
+
+  packages/detector: {}
+
+  packages/extractor:
+    dependencies:
+      '@brainpack/detector':
+        specifier: workspace:*
+        version: link:../detector
+
+  packages/optimizer: {}
+
+  packages/pdk: {}
+
+  packages/plugin-api: {}
+
+  packages/plugin-docker:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-firebase:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-flutter:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-git:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-github-actions:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-go:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-nextjs:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-nodejs:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-openapi:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-python:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-react:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-runtime:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/plugin-supabase:
+    dependencies:
+      '@brainpack/plugin-api':
+        specifier: workspace:*
+        version: link:../plugin-api
+
+  packages/profiles: {}
+
+  packages/reference-engine: {}
+
+  packages/sdk:
+    dependencies:
+      '@brainpack/acceptance':
+        specifier: workspace:*
+        version: link:../acceptance
+      '@brainpack/detector':
+        specifier: workspace:*
+        version: link:../detector
+      '@brainpack/extractor':
+        specifier: workspace:*
+        version: link:../extractor
+      '@brainpack/pdk':
+        specifier: workspace:*
+        version: link:../pdk
+      '@brainpack/reference-engine':
+        specifier: workspace:*
+        version: link:../reference-engine
+
+packages:
+
+  '@types/node@24.13.2':
+    resolution: {integrity: sha512-fRa09kZTgu8o71KFcDjUFuc7F+dEbZYZmkI0mg5YBTRs0yMKjYHsq/c0urDKeDb+D5qVgXOdFcuu+DZPKOITwA==}
+
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+  undici-types@7.18.2:
+    resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}
+
+snapshots:
+
+  '@types/node@24.13.2':
+    dependencies:
+      undici-types: 7.18.2
+
+  typescript@5.9.3: {}
+
+  undici-types@7.18.2: {}

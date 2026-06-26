@@ -1,0 +1,113 @@
+{
+  "count": 12,
+  "projects": [
+    {
+      "acceptanceScore": null,
+      "contextSize": 719,
+      "detectionConfidence": 100,
+      "estimatedTokens": 109,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 6,
+      "project": "flutter"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 1060,
+      "detectionConfidence": 98,
+      "estimatedTokens": 175,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 8,
+      "project": "nextjs"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 693,
+      "detectionConfidence": 97,
+      "estimatedTokens": 102,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 6,
+      "project": "react"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 703,
+      "detectionConfidence": 97,
+      "estimatedTokens": 104,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 6,
+      "project": "nodejs"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 714,
+      "detectionConfidence": 100,
+      "estimatedTokens": 107,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 6,
+      "project": "fastapi"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 599,
+      "detectionConfidence": 100,
+      "estimatedTokens": 85,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 5,
+      "project": "python"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 516,
+      "detectionConfidence": 100,
+      "estimatedTokens": 68,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 5,
+      "project": "go"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 492,
+      "detectionConfidence": 100,
+      "estimatedTokens": 67,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 4,
+      "project": "csharp"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 705,
+      "detectionConfidence": 100,
+      "estimatedTokens": 108,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 6,
+      "project": "arduino"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 495,
+      "detectionConfidence": 100,
+      "estimatedTokens": 70,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 4,
+      "project": "unity"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 465,
+      "detectionConfidence": 100,
+      "estimatedTokens": 62,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 4,
+      "project": "godot"
+    },
+    {
+      "acceptanceScore": null,
+      "contextSize": 562,
+      "detectionConfidence": 100,
+      "estimatedTokens": 78,
+      "extractionTimeMs": 0,
+      "knowledgeUnits": 5,
+      "project": "rust"
+    }
+  ]
+}

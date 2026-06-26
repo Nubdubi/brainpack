@@ -1,0 +1,21 @@
+{
+  "id": "windsurf",
+  "name": "Windsurf",
+  "description": "Agentic-editor profile emphasizing workflows, capabilities, rules, and dependencies.",
+  "priorityKnowledgeTypes": ["workflow", "capability", "coding_rule", "dependency", "architecture", "testing", "tool"],
+  "preferredContextSections": ["Workflows", "Capabilities", "Coding Rules", "Dependencies", "Testing"],
+  "optimizationWeights": {
+    "workflow": 4,
+    "capability": 3,
+    "coding_rule": 3,
+    "dependency": 3,
+    "tool": 2
+  },
+  "compressionStrategy": "compact",
+  "ordering": "workflow",
+  "excludedKnowledgeTypes": ["memory"],
+  "maximumContextBudget": {
+    "estimatedTokens": 9000,
+    "maxUnits": 65
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brainpack.local/spec/bps/efficiency-metrics.schema.json",
+  "title": "BrainPack Efficiency Metrics",
+  "description": "Minimum schema for deterministic context efficiency measurements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "includedUnitCount",
+    "omittedUnitCount",
+    "duplicateUnitCount",
+    "estimatedTokenCount",
+    "computedAt"
+  ],
+  "properties": {
+    "contextId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "includedUnitCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "omittedUnitCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicateUnitCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "estimatedTokenCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

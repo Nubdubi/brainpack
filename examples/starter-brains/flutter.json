@@ -1,0 +1,17 @@
+{
+  "project": "Flutter",
+  "knowledgeUnits": [
+    {
+      "type": "architecture",
+      "title": "Isolate platform adapters",
+      "content": "Keep platform-specific behavior isolated from UI widgets.",
+      "tags": ["flutter", "architecture"]
+    },
+    {
+      "type": "workflow",
+      "title": "Local validation",
+      "content": "Validate local behavior before release.",
+      "tags": ["flutter", "workflow"]
+    }
+  ]
+}

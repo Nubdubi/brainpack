@@ -1,0 +1,17 @@
+{
+  "project": "Node.js",
+  "knowledgeUnits": [
+    {
+      "type": "architecture",
+      "title": "Separate CLI and engine",
+      "content": "Keep command dispatch separate from engine behavior.",
+      "tags": ["node", "architecture"]
+    },
+    {
+      "type": "coding_rule",
+      "title": "Stable output ordering",
+      "content": "Use deterministic sorting for generated output.",
+      "tags": ["node", "coding"]
+    }
+  ]
+}

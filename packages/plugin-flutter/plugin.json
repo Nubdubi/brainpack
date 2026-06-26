@@ -1,0 +1,22 @@
+{
+  "id": "flutter",
+  "name": "BrainPack Flutter Plugin",
+  "version": "0.1.1",
+  "brainpackVersion": "0.1.1",
+  "description": "Official deterministic Flutter extractor plugin for BrainPack.",
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "repository": "https://github.com/brainpack/brainpack",
+  "keywords": ["brainpack", "plugin", "flutter", "dart"],
+  "languages": ["dart"],
+  "frameworks": ["flutter"],
+  "platforms": ["android", "ios", "web", "macos", "linux", "windows"],
+  "capabilities": ["detect", "extract", "validate", "document"],
+  "dependencies": [],
+  "optionalDependencies": [],
+  "supportedProviders": ["generic", "codex", "chatgpt", "claude", "gemini", "cursor", "windsurf"],
+  "supportedOperatingSystems": ["darwin", "linux", "win32"],
+  "minimumEngineVersion": "0.1.1",
+  "status": "Official"
+}

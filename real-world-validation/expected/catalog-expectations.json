@@ -1,0 +1,32 @@
+{
+  "version": "0.1.1",
+  "catalogCategories": [
+    "Flutter",
+    "React",
+    "Next.js",
+    "Vue",
+    "Angular",
+    "Node.js",
+    "FastAPI",
+    "Django",
+    "Flask",
+    "Go",
+    "Rust",
+    "Java",
+    "Spring",
+    "C#",
+    "Unity",
+    "Godot",
+    "Arduino",
+    "Docker",
+    "Supabase",
+    "Firebase"
+  ],
+  "expectedReportFiles": [
+    "reports/validation-report.json",
+    "reports/validation-report.md"
+  ],
+  "normalValidationMode": "local-only",
+  "networkAccess": "disabled",
+  "artifactPolicy": "Expected files contain summary metadata only. Generated .brain artifacts are not golden outputs."
+}

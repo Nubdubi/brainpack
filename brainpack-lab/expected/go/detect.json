@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Platform:README:README.md",
+      "Programming language:Go:go.mod"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "main.go"
+    ],
+    "filesScanned": [
+      "README.md",
+      "go.mod"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/go"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "Go",
+      "reason": "go.mod exists",
+      "source": "go.mod",
+      "status": "Detected"
+    }
+  ],
+  "hash": "642bc52d3844d6e8f4873414fa10946ac3aead55df74d24092d3c1008aa9878b",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/go",
+  "warnings": []
+}

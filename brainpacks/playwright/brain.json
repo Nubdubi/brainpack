@@ -1,0 +1,7 @@
+{
+  "name": "playwright",
+  "title": "Playwright Starter Brain",
+  "version": "0.1.1",
+  "scope": "example",
+  "tags": ["playwright", "testing"]
+}

@@ -1,0 +1,15 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Programming language: Python: Programming language: Python Status: Detected Confidence: 100 Source: requirements.txt/pyproject.toml Reason: Python dependency file exists\n- [context] Framework: FastAPI: Framework: FastAPI Status: Detected Confidence: 100 Source: requirements.txt Reason: fastapi dependency found\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] README.md: # FastAPI Lab\n- [dependency] requirements.txt: fastapi uvicorn\n- [context] Directory structure: file:README.md file:main.py file:requirements.txt",
+  "contextId": "2fe663a5524904552879a5f36cdb05c01138e5fac6431eb78a25b3b6beee0278",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "a918377808bf7b0d107db060e11ef9a7e392d502bccec09e161dda6b17e17b2c",
+  "provider": "generic",
+  "unitIds": [
+    "ku_048e04240a0bd404",
+    "ku_14a7f1e0225314eb",
+    "ku_3a800073add7ed53",
+    "ku_46c4da5401e46fad",
+    "ku_fecb8d99116f6177",
+    "ku_0dd420c2249f63b8"
+  ]
+}

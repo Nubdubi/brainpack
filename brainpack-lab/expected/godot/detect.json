@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:Godot:project.godot",
+      "Platform:README:README.md"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "scenes"
+    ],
+    "filesScanned": [
+      "README.md",
+      "project.godot"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/godot"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "Godot",
+      "reason": "project.godot exists",
+      "source": "project.godot",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    }
+  ],
+  "hash": "43db14feedb62433a6faa2f46a120a729e5370e4873f0acc59bc4298369f7f04",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/godot",
+  "warnings": []
+}

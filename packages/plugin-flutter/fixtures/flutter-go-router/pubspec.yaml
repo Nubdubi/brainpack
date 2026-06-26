@@ -1,0 +1,7 @@
+name: flutter_go_router_fixture
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^14.0.0
+  auto_route: ^8.0.0
+  beamer: ^1.0.0

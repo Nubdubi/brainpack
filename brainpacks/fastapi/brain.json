@@ -1,0 +1,7 @@
+{
+  "name": "fastapi",
+  "title": "FastAPI Starter Brain",
+  "version": "0.1.1",
+  "scope": "example",
+  "tags": ["fastapi", "python", "api"]
+}

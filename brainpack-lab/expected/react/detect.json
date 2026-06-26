@@ -1,0 +1,49 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:React:package.json",
+      "Platform:README:README.md",
+      "Programming language:JavaScript:package.json"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "src"
+    ],
+    "filesScanned": [
+      "README.md",
+      "package.json"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/react"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "React",
+      "reason": "react dependency found",
+      "source": "package.json",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 90,
+      "kind": "Programming language",
+      "name": "JavaScript",
+      "reason": "package.json exists",
+      "source": "package.json",
+      "status": "Detected"
+    }
+  ],
+  "hash": "0bb331be38793f62564ff49459423e568f655ec71c07327a17e2fef10a4c18b7",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/react",
+  "warnings": []
+}

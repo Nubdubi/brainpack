@@ -1,0 +1,21 @@
+{
+  "id": "claude",
+  "name": "Claude",
+  "description": "Review-oriented profile emphasizing architecture, decisions, context, and security.",
+  "priorityKnowledgeTypes": ["architecture", "decision", "context", "business_rule", "security", "workflow", "coding_rule", "testing"],
+  "preferredContextSections": ["Architecture", "Decisions", "Context", "Business Rules", "Security", "Workflows"],
+  "optimizationWeights": {
+    "architecture": 4,
+    "decision": 4,
+    "context": 3,
+    "business_rule": 3,
+    "security": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "section",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 14000,
+    "maxUnits": 90
+  }
+}

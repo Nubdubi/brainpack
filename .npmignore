@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Local BrainPack generated artifacts
+.brain/
+**/.brain/cache/
+**/.brain/context/
+**/.brain/history/
+**/.brain/tmp/
+
+# BrainPack Lab generated outputs
+brainpack-lab/projects/**/.brain/
+brainpack-lab/reports/*.json
+brainpack-lab/reports/*.md
+brainpack-lab/reports/*.svg
+brainpack-lab/benchmarks/*.json
+brainpack-lab/benchmarks/*.md
+
+# Real-world validation generated outputs
+real-world-validation/reports/*.json
+real-world-validation/reports/*.md
+!real-world-validation/reports/README.md
+
+# Python cache
+__pycache__/
+**/__pycache__/
+**pycache**/
+**/**pycache**/
+*.pyc
+*.pyo
+
+# Tests / local-only files
+tests/
+packages/*/src/**/*.test.ts
+packages/*/dist/**/*.test.js
+packages/*/dist/**/*.test.d.ts
+packages/*/tests/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Temporary package files
+*.tgz
+
+# Cache / coverage
+coverage/
+.cache/
+.turbo/
+.next/
+.vercel/

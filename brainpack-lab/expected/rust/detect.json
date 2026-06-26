@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Platform:README:README.md",
+      "Programming language:Rust:Cargo.toml"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "src"
+    ],
+    "filesScanned": [
+      "Cargo.toml",
+      "README.md"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/rust"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "Rust",
+      "reason": "Cargo.toml exists",
+      "source": "Cargo.toml",
+      "status": "Detected"
+    }
+  ],
+  "hash": "90176d54c8f0b52efc5b40ae8187ac791e7186723c05eee33858e9f712a354ed",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/rust",
+  "warnings": []
+}

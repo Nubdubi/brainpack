@@ -1,0 +1,110 @@
+[
+  {
+    "confidence": 1,
+    "content": "Programming language: Go\nStatus: Detected\nConfidence: 100\nSource: go.mod\nReason: go.mod exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "e6a58d9e27315ac802bd13ccbcad628ec988b35fb3bc8f24154f043f51263382",
+    "id": "ku_261cd9bd8174dbe4",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "go.mod",
+    "summary": "Programming language: Go Status: Detected Confidence: 100 Source: go.mod Reason: go.mod exists",
+    "tags": [
+      "programming_language",
+      "go"
+    ],
+    "title": "Programming language: Go",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# Go Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "2b86d56d45b9745c85054d45482f2d591a402c1392bef4011474981dc5f31f26",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# Go Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "module example.com/go-lab\n\ngo 1.22",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "a3b955b0ddc7fe414b8325b6d55e78ed8a42db447e199bb6bf84d336df654ac5",
+    "id": "ku_5629f575ff9a7639",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "go.mod",
+    "summary": "module example.com/go-lab go 1.22",
+    "tags": [
+      "go-mod"
+    ],
+    "title": "go.mod",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "file:README.md\nfile:go.mod\nfile:main.go",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "ab9ceb2fe119edf97551c7adbdc5d0d07ce78e5c65f8a850a89c4520c6136b2c",
+    "id": "ku_f6aeed112d055efb",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "file:README.md file:go.mod file:main.go",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

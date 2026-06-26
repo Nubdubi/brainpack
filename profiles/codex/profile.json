@@ -1,0 +1,22 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "description": "Coding-agent profile prioritizing implementation rules, architecture, tests, and workflows.",
+  "priorityKnowledgeTypes": ["coding_rule", "architecture", "testing", "workflow", "dependency", "security", "decision", "tool"],
+  "preferredContextSections": ["Coding Rules", "Architecture", "Testing", "Workflows", "Dependencies", "Tools", "Security"],
+  "optimizationWeights": {
+    "coding_rule": 4,
+    "architecture": 3,
+    "testing": 3,
+    "workflow": 3,
+    "dependency": 2,
+    "tool": 2
+  },
+  "compressionStrategy": "compact",
+  "ordering": "dependency",
+  "excludedKnowledgeTypes": ["memory"],
+  "maximumContextBudget": {
+    "estimatedTokens": 10000,
+    "maxUnits": 70
+  }
+}

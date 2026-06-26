@@ -1,0 +1,6 @@
+{
+  "provider": "generic",
+  "task": "Generate BrainPack provider context",
+  "contentShape": "Provider-specific context generated from local README.md and docs/project.md",
+  "outputPath": ".brain/context/provider-context.json"
+}

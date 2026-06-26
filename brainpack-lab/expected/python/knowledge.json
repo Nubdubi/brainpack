@@ -1,0 +1,110 @@
+[
+  {
+    "confidence": 1,
+    "content": "Programming language: Python\nStatus: Detected\nConfidence: 100\nSource: requirements.txt/pyproject.toml\nReason: Python dependency file exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "fb1f651d214ed340f223bc6295f17847ae14a7ba8a86b294b136d071c1cbd765",
+    "id": "ku_048e04240a0bd404",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "requirements.txt/pyproject.toml",
+    "summary": "Programming language: Python Status: Detected Confidence: 100 Source: requirements.txt/pyproject.toml Reason: Python dependency file exists",
+    "tags": [
+      "programming_language",
+      "python"
+    ],
+    "title": "Programming language: Python",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# Python Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dd2a0b9d411995267435868f954be3f09fc542783b88db4e2aa30ac288db1d2f",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# Python Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "[project]\nname = \"python-lab\"\nversion = \"0.1.0\"",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "20e4d4f0881c5e67d0730664dfcd70be4720b7da7fd263e109175a6b6f74e026",
+    "id": "ku_72111914a38f8380",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "pyproject.toml",
+    "summary": "[project] name = \"python-lab\" version = \"0.1.0\"",
+    "tags": [
+      "pyproject-toml"
+    ],
+    "title": "pyproject.toml",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "file:README.md\nfile:main.py\nfile:pyproject.toml",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "8fdc00d0ff6cada8342c617d67b8aca8fda0dc9d5e67cdb1dd741d449fe039c9",
+    "id": "ku_cd0c2dd9c77489ad",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "file:README.md file:main.py file:pyproject.toml",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "project": "Next.js",
+  "knowledgeUnits": [
+    {
+      "type": "architecture",
+      "title": "Separate UI and data access",
+      "content": "Keep UI components separate from server data access.",
+      "tags": ["nextjs", "architecture"]
+    },
+    {
+      "type": "testing",
+      "title": "Validate before release",
+      "content": "Run local validation before release.",
+      "tags": ["nextjs", "testing"]
+    }
+  ]
+}

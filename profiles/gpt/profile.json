@@ -1,0 +1,21 @@
+{
+  "id": "gpt",
+  "name": "GPT",
+  "description": "General assistant profile balancing architecture, rules, workflows, and capabilities.",
+  "priorityKnowledgeTypes": ["architecture", "coding_rule", "workflow", "capability", "decision", "dependency", "context"],
+  "preferredContextSections": ["Architecture", "Rules", "Workflows", "Capabilities", "Decisions", "Dependencies"],
+  "optimizationWeights": {
+    "architecture": 3,
+    "coding_rule": 3,
+    "workflow": 3,
+    "capability": 2,
+    "decision": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "priority",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 12000,
+    "maxUnits": 80
+  }
+}

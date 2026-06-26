@@ -1,0 +1,21 @@
+{
+  "id": "gemini",
+  "name": "Gemini",
+  "description": "Broad-context profile favoring architecture, dependencies, workflows, and documentation context.",
+  "priorityKnowledgeTypes": ["architecture", "dependency", "workflow", "context", "decision", "capability", "testing"],
+  "preferredContextSections": ["Architecture", "Dependencies", "Workflows", "Context", "Decisions", "Testing"],
+  "optimizationWeights": {
+    "architecture": 3,
+    "dependency": 3,
+    "workflow": 3,
+    "context": 2,
+    "decision": 2
+  },
+  "compressionStrategy": "expanded",
+  "ordering": "section",
+  "excludedKnowledgeTypes": [],
+  "maximumContextBudget": {
+    "estimatedTokens": 16000,
+    "maxUnits": 100
+  }
+}

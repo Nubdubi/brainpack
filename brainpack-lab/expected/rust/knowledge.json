@@ -1,0 +1,110 @@
+[
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# Rust Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "656ab82a985e2f7712d1c0fb9d687c37a536aef53123f4cf31ba2ca8d55413fe",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# Rust Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "dir:src\nfile:Cargo.toml\nfile:README.md",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "e45b16df627a00627978b6383634065621888b90d4bb4ce49eaed5e4af19ea5d",
+    "id": "ku_64d0e5418fbb3bb8",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "dir:src file:Cargo.toml file:README.md",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Programming language: Rust\nStatus: Detected\nConfidence: 100\nSource: Cargo.toml\nReason: Cargo.toml exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "6a6691a5c6708a404e39cf49ddd6ae3c7c189decf8b6c6f4aa992cf540365f2f",
+    "id": "ku_693b2090cf0cef40",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "Cargo.toml",
+    "summary": "Programming language: Rust Status: Detected Confidence: 100 Source: Cargo.toml Reason: Cargo.toml exists",
+    "tags": [
+      "programming_language",
+      "rust"
+    ],
+    "title": "Programming language: Rust",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "[package]\nname = \"rust-lab\"\nversion = \"0.1.0\"\nedition = \"2021\"",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "529eeb0b7952c52ed6642f40a84abfe582b41403f54714b55266ee9d25293b93",
+    "id": "ku_b49d1f4840e55a2c",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "Cargo.toml",
+    "summary": "[package] name = \"rust-lab\" version = \"0.1.0\" edition = \"2021\"",
+    "tags": [
+      "cargo-toml"
+    ],
+    "title": "Cargo.toml",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "name": "@brainpack/plugin-docker",
+  "version": "0.1.1",
+  "description": "Official BrainPack Docker technology plugin for deterministic container Knowledge Units.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@brainpack/plugin-api": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git",
+    "directory": "packages/plugin-docker"
+  },
+  "keywords": [
+    "brainpack",
+    "plugin",
+    "docker",
+    "containers"
+  ],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "plugin.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "fixtures",
+    "tests",
+    "package.json",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}

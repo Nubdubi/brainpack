@@ -1,0 +1,132 @@
+[
+  {
+    "confidence": 1,
+    "content": "Programming language: Python\nStatus: Detected\nConfidence: 100\nSource: requirements.txt/pyproject.toml\nReason: Python dependency file exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "fb1f651d214ed340f223bc6295f17847ae14a7ba8a86b294b136d071c1cbd765",
+    "id": "ku_048e04240a0bd404",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "requirements.txt/pyproject.toml",
+    "summary": "Programming language: Python Status: Detected Confidence: 100 Source: requirements.txt/pyproject.toml Reason: Python dependency file exists",
+    "tags": [
+      "programming_language",
+      "python"
+    ],
+    "title": "Programming language: Python",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "file:README.md\nfile:main.py\nfile:requirements.txt",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "d9a9ecd8db3cb2d8d59fa5c8f2f2d78b209090bb53a3b003126a12170e10a0c8",
+    "id": "ku_0dd420c2249f63b8",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "file:README.md file:main.py file:requirements.txt",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Framework: FastAPI\nStatus: Detected\nConfidence: 100\nSource: requirements.txt\nReason: fastapi dependency found",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "cd95affeff612c51b8f2edaa8394dca461a9750bd9d1f90276a4b44c9b241d02",
+    "id": "ku_14a7f1e0225314eb",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "requirements.txt",
+    "summary": "Framework: FastAPI Status: Detected Confidence: 100 Source: requirements.txt Reason: fastapi dependency found",
+    "tags": [
+      "framework",
+      "fastapi"
+    ],
+    "title": "Framework: FastAPI",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# FastAPI Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "0bce93285d3cfab6069e8fca6f3fe86dfa61712ff779124b66a2ce818f28736b",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# FastAPI Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "fastapi\nuvicorn",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "98ff4d50dd44921d4c0c644e598a9a08611e5e03ff84ffc1d7a07e15e6872050",
+    "id": "ku_fecb8d99116f6177",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "requirements.txt",
+    "summary": "fastapi uvicorn",
+    "tags": [
+      "requirements-txt"
+    ],
+    "title": "requirements.txt",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

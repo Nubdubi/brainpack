@@ -1,0 +1,49 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:FastAPI:requirements.txt",
+      "Platform:README:README.md",
+      "Programming language:Python:requirements.txt/pyproject.toml"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "main.py"
+    ],
+    "filesScanned": [
+      "README.md",
+      "requirements.txt"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/fastapi"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "FastAPI",
+      "reason": "fastapi dependency found",
+      "source": "requirements.txt",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "Python",
+      "reason": "Python dependency file exists",
+      "source": "requirements.txt/pyproject.toml",
+      "status": "Detected"
+    }
+  ],
+  "hash": "99ab0865c28782fec037dda362ff9ce75f5704b5c3e68d3cf7e154350dc09050",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/fastapi",
+  "warnings": []
+}

@@ -1,0 +1,17 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Framework: React: Framework: React Status: Detected Confidence: 100 Source: package.json Reason: react dependency found\n- [context] Programming language: JavaScript: Programming language: JavaScript Status: Detected Confidence: 90 Source: package.json Reason: package.json exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Programming language: TypeScript: Programming language: TypeScript Status: Detected Confidence: 100 Source: package.json Reason: typescript dependency or tsconfig.json found\n- [context] Framework: Next.js: Framework: Next.js Status: Detected Confidence: 100 Source: package.json Reason: next dependency found\n- [context] README.md: # Next.js Lab\n- [dependency] package.json: { \"dependencies\": { \"next\": \"latest\", \"react\": \"latest\", \"typescript\": \"latest\" } }\n- [context] Directory structure: dir:pages file:README.md file:package.json",
+  "contextId": "8cbc7d6cb05b669ab1f923152d89fbf453cf1cc33e9be1a966dcbed9bf52ecb1",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "bcc80e9ca43ed9e0883a428aff24a2a9a0acf8d61357955732da7966cb5980af",
+  "provider": "generic",
+  "unitIds": [
+    "ku_26500694e9fa4ba7",
+    "ku_2686ea8447b73445",
+    "ku_3a800073add7ed53",
+    "ku_ca9f33f83baa40be",
+    "ku_dd7a6601a7bdae4c",
+    "ku_46c4da5401e46fad",
+    "ku_b151a93cb26cc97f",
+    "ku_a603ca092c8ba48e"
+  ]
+}

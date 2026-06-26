@@ -1,0 +1,49 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:Node.js:package.json",
+      "Platform:README:README.md",
+      "Programming language:JavaScript:package.json"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "src"
+    ],
+    "filesScanned": [
+      "README.md",
+      "package.json"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/nodejs"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "Node.js",
+      "reason": "express dependency found",
+      "source": "package.json",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 90,
+      "kind": "Programming language",
+      "name": "JavaScript",
+      "reason": "package.json exists",
+      "source": "package.json",
+      "status": "Detected"
+    }
+  ],
+  "hash": "db12293595cb8f001313473586ac032056c820ac736e112e353fd3c063831c5d",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/nodejs",
+  "warnings": []
+}

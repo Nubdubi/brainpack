@@ -1,0 +1,15 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Platform: Arduino: Platform: Arduino Status: Detected Confidence: 100 Source: platformio.ini Reason: arduino framework found\n- [context] Platform: PlatformIO: Platform: PlatformIO Status: Detected Confidence: 100 Source: platformio.ini Reason: platformio.ini exists\n- [context] README.md: # Arduino Lab\n- [dependency] platformio.ini: [env:uno] platform = atmelavr framework = arduino board = uno\n- [context] Directory structure: dir:src file:README.md file:platformio.ini",
+  "contextId": "4b1c7734330a58a3f084511e770499fc6f333a680ccfee406ec37b351eb6ed5c",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "a3d61f2802d2a06276d53bdb42bbfca0b9917d3d8fa021aeb089931b7723c8e2",
+  "provider": "generic",
+  "unitIds": [
+    "ku_3a800073add7ed53",
+    "ku_8842d36b87c4ee83",
+    "ku_a5cc8d75abd31239",
+    "ku_46c4da5401e46fad",
+    "ku_d298bc4cb6dfb190",
+    "ku_36c3e26391e4f1d3"
+  ]
+}

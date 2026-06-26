@@ -1,0 +1,132 @@
+[
+  {
+    "confidence": 1,
+    "content": "Framework: React\nStatus: Detected\nConfidence: 100\nSource: package.json\nReason: react dependency found",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "b4ad5ec4ea3487c5772c932f0f39941a789fcb3085b2b95638deb9209d918587",
+    "id": "ku_26500694e9fa4ba7",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "package.json",
+    "summary": "Framework: React Status: Detected Confidence: 100 Source: package.json Reason: react dependency found",
+    "tags": [
+      "framework",
+      "react"
+    ],
+    "title": "Framework: React",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 0.9,
+    "content": "Programming language: JavaScript\nStatus: Detected\nConfidence: 90\nSource: package.json\nReason: package.json exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "ea88b3e2cce957465b7b34a310002081593de7ebe2504ea0b0981581a6fb13ea",
+    "id": "ku_2686ea8447b73445",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "package.json",
+    "summary": "Programming language: JavaScript Status: Detected Confidence: 90 Source: package.json Reason: package.json exists",
+    "tags": [
+      "programming_language",
+      "javascript"
+    ],
+    "title": "Programming language: JavaScript",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# React Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "bf006acdd01127ca702077d1a481283b0862fcb1c8f4de6352096a994caa6427",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# React Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "dir:src\nfile:README.md\nfile:package.json",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "6d18447425311e7187fd7004139e7e72f8480aaee5e4d1d64ad19021abbb9f89",
+    "id": "ku_91fa9b79de76ac50",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "dir:src file:README.md file:package.json",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "{\n  \"dependencies\": {\n    \"react\": \"latest\"\n  }\n}",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "4f8849cef3be1728710eded8e808d8378e00f122dd139426a397ab52f47a51c4",
+    "id": "ku_b151a93cb26cc97f",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "package.json",
+    "summary": "{ \"dependencies\": { \"react\": \"latest\" } }",
+    "tags": [
+      "package-json"
+    ],
+    "title": "package.json",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

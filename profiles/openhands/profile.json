@@ -1,0 +1,21 @@
+{
+  "id": "openhands",
+  "name": "OpenHands",
+  "description": "Autonomous-workflow profile emphasizing workflows, dependencies, tools, testing, and deployment.",
+  "priorityKnowledgeTypes": ["workflow", "dependency", "tool", "testing", "capability", "architecture", "security"],
+  "preferredContextSections": ["Workflows", "Dependencies", "Tools", "Testing", "Deployment", "Security"],
+  "optimizationWeights": {
+    "workflow": 4,
+    "dependency": 3,
+    "tool": 3,
+    "testing": 3,
+    "security": 2
+  },
+  "compressionStrategy": "balanced",
+  "ordering": "workflow",
+  "excludedKnowledgeTypes": ["memory"],
+  "maximumContextBudget": {
+    "estimatedTokens": 11000,
+    "maxUnits": 75
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Programming language: JavaScript: Programming language: JavaScript Status: Detected Confidence: 90 Source: package.json Reason: package.json exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Framework: Node.js: Framework: Node.js Status: Detected Confidence: 100 Source: package.json Reason: express dependency found\n- [context] README.md: # Node.js Lab\n- [dependency] package.json: { \"dependencies\": { \"express\": \"latest\" } }\n- [context] Directory structure: dir:src file:README.md file:package.json",
+  "contextId": "ea8506028d790bd2f80264dede7575b7d907396a7964f60f3bb3b170a4d66c89",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "cf149433aa273ffa453b85c748909d3f87a7d80032ed3d29e60ea0921af2d743",
+  "provider": "generic",
+  "unitIds": [
+    "ku_2686ea8447b73445",
+    "ku_3a800073add7ed53",
+    "ku_e7d95de25d186b4b",
+    "ku_46c4da5401e46fad",
+    "ku_b151a93cb26cc97f",
+    "ku_91fa9b79de76ac50"
+  ]
+}

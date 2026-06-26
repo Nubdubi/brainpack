@@ -1,0 +1,49 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Platform:Arduino:platformio.ini",
+      "Platform:PlatformIO:platformio.ini",
+      "Platform:README:README.md"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "src"
+    ],
+    "filesScanned": [
+      "README.md",
+      "platformio.ini"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/arduino"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "Arduino",
+      "reason": "arduino framework found",
+      "source": "platformio.ini",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "PlatformIO",
+      "reason": "platformio.ini exists",
+      "source": "platformio.ini",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    }
+  ],
+  "hash": "f5a253053f647951bfb242207c693e14b53282ef2262534f54ca221440a3b345",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/arduino",
+  "warnings": []
+}

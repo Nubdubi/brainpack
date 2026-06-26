@@ -1,0 +1,7 @@
+{
+  "name": "go",
+  "title": "Go Starter Brain",
+  "version": "0.1.1",
+  "scope": "example",
+  "tags": ["go", "backend"]
+}

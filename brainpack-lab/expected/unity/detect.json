@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:Unity:ProjectSettings.asset",
+      "Platform:README:README.md"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "Assets"
+    ],
+    "filesScanned": [
+      "ProjectSettings.asset",
+      "README.md"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/unity"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "Unity",
+      "reason": "Unity ProjectSettings asset exists",
+      "source": "ProjectSettings.asset",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    }
+  ],
+  "hash": "41e9816d3be6fea723df9486f91aa78e5bcc60e722d17543f8e357aadf0fad22",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/unity",
+  "warnings": []
+}

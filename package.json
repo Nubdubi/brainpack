@@ -1,0 +1,89 @@
+{
+  "name": "brainpack",
+  "version": "0.1.1",
+  "description": "Local-first AI efficiency platform that compiles project knowledge into deterministic provider context.",
+  "type": "module",
+  "bin": {
+    "brainpack": "./brainpack"
+  },
+  "exports": {
+    ".": "./brainpack"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test && python3 -m unittest discover -s tests",
+    "typecheck": "pnpm -r typecheck",
+    "release:validate": "./brainpack release validate",
+    "prepublishOnly": "pnpm build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git"
+  },
+  "keywords": [
+    "brainpack",
+    "local-first",
+    "context",
+    "ai-efficiency"
+  ],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "brainpack",
+    "VERSION",
+    "README.md",
+    "README_FULL.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "docs",
+    "spec",
+    "brainpacks",
+    "brainpack-lab",
+    "real-world-validation",
+    "examples",
+    "profiles",
+    "packages/*/dist/**/*.js",
+    "packages/*/dist/**/*.d.ts",
+    "!packages/*/dist/**/*.test.js",
+    "!packages/*/dist/**/*.test.d.ts",
+    "packages/*/README.md",
+    "packages/*/LICENSE",
+    "packages/*/CHANGELOG.md",
+    "packages/*/package.json",
+    "packages/*/plugin.json",
+    "packages/*/fixtures/**/*",
+    "packages/cli/brainpack",
+    "tools",
+    "!**/.brain/cache/**/*",
+    "!**/.brain/context/**/*",
+    "!**/.brain/history/**/*",
+    "!**/.brain/tmp/**/*",
+    "!brainpack-lab/projects/**/.brain/**/*",
+    "!brainpack-lab/reports/*.json",
+    "!brainpack-lab/reports/*.md",
+    "!brainpack-lab/reports/*.svg",
+    "!brainpack-lab/benchmarks/*.json",
+    "!brainpack-lab/benchmarks/*.md",
+    "!real-world-validation/reports/*.json",
+    "!real-world-validation/reports/*.md",
+    "!**/__pycache__/**/*",
+    "!**/*pycache*/**/*",
+    "!**/*.pyc",
+    "!**/*.pyo",
+    "!*.tgz"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

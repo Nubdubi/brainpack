@@ -1,0 +1,51 @@
+{
+  "name": "@brainpack/extractor",
+  "version": "0.1.1",
+  "description": "Deterministic generic Knowledge Unit extractor for BrainPack.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@brainpack/detector": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git",
+    "directory": "packages/extractor"
+  },
+  "keywords": [
+    "brainpack",
+    "extractor",
+    "knowledge-unit"
+  ],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "src",
+    "tests"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}

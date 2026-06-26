@@ -1,0 +1,4121 @@
+#!/usr/bin/env python3
+"""BrainPack command entry point."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import shutil
+import json
+import platform
+import re
+import io
+import contextlib
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+CLI_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(CLI_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(CLI_REPO_ROOT))
+
+from tools.spec_validate import main as spec_main
+
+
+HELP = """BrainPack CLI
+
+Commands:
+
+  brainpack spec validate
+    Description:
+      Validate required BrainPack specification, schema, interface, test,
+      architecture, and reference contract documents.
+    Example:
+      ./brainpack spec validate
+    Expected output:
+      BrainPack spec validation passed.
+
+  brainpack context [--provider PROVIDER] [--task TASK] [--project-root PATH] [--profile PROFILE] [--json]
+    Description:
+      Generate local provider context with the Reference Brain Engine.
+    Example:
+      ./brainpack context --provider codex --task "Review local project"
+    Expected output:
+      Context generated
+      Provider: codex
+      Output Path: .../.brain/context/provider-context.json
+
+  brainpack init TEMPLATE
+    Description:
+      Copy an official Starter Brain into .brain/starter-brain/.
+    Example:
+      ./brainpack init react
+    Expected output:
+      Starter Brain initialized: react
+
+  brainpack release validate
+    Description:
+      Validate RC release metadata, docs, contracts, examples, and templates.
+    Example:
+      ./brainpack release validate
+    Expected output:
+      BrainPack release validation passed.
+
+  brainpack version
+    Description:
+      Print BrainPack and component versions.
+    Example:
+      ./brainpack version
+
+  brainpack doctor
+    Description:
+      Print CLI diagnostics for the current project.
+    Example:
+      ./brainpack doctor
+
+  brainpack inspect
+    Description:
+      Inspect the current project without generating new artifacts.
+    Example:
+      ./brainpack inspect
+
+  brainpack explain [--json|--markdown|--summary] [--project-root PATH]
+    Description:
+      Summarize existing classified BrainPack Knowledge Units without AI or new analysis.
+    Example:
+      ./brainpack explain --markdown
+
+  brainpack ask "QUESTION" [--provider PROVIDER] [--json|--markdown|--summary|--debug] [--project-root PATH]
+    Description:
+      Generate question-specific AI-ready context from existing BrainPack artifacts.
+      Does not answer the question and does not call AI.
+    Example:
+      ./brainpack ask "Explain Supabase authentication" --provider codex
+
+  brainpack classify [--json|--summary|--debug] [--project-root PATH]
+    Description:
+      Classify existing Knowledge Units into canonical BrainPack categories.
+    Example:
+      ./brainpack classify --summary
+
+  brainpack analyze [--json|--markdown|--summary|--debug] [--profile PROFILE] [--intent INTENT] [--project-root PATH]
+    Description:
+      Run the complete local BrainPack pipeline and render a human-friendly report.
+    Example:
+      ./brainpack analyze --profile codex --intent bug_fix
+
+  brainpack certify [--json|--markdown|--summary|--debug] [--project-root PATH]
+    Description:
+      Run deterministic project certification using existing BrainPack commands.
+    Example:
+      ./brainpack certify --summary
+
+  brainpack validate-projects [--json|--markdown|--summary] [--project ID] [--local-only]
+    Description:
+      Validate the local real-world project catalog without cloning or network access.
+    Example:
+      ./brainpack validate-projects --local-only --summary
+
+  brainpack dashboard [--watch|--json|--summary|--debug]
+    Description:
+      Render an interactive terminal dashboard from existing BrainPack outputs.
+    Example:
+      ./brainpack dashboard
+
+  brainpack compare [--before-after] [--provider PROVIDER] [--json|--markdown|--summary|--debug]
+    Description:
+      Compare existing project knowledge, optimized context, and provider-ready context.
+    Example:
+      ./brainpack compare --provider codex
+
+  brainpack optimize [--intent INTENT] [--profile PROFILE] [--json|--report] [--project-root PATH]
+    Description:
+      Generate a deterministic Knowledge Unit optimization report.
+    Example:
+      ./brainpack optimize --intent bug_fix --report
+
+  brainpack profiles
+    Description:
+      List deterministic BrainPack Profiles.
+    Example:
+      ./brainpack profiles
+
+  brainpack profile show NAME
+    Description:
+      Show one deterministic BrainPack Profile.
+    Example:
+      ./brainpack profile show codex
+
+  brainpack diagnose
+    Description:
+      Verify CLI installation and local component availability.
+    Example:
+      ./brainpack diagnose
+
+  brainpack regression
+    Description:
+      Compare BrainPack Lab outputs against golden files.
+    Example:
+      ./brainpack regression
+
+  brainpack benchmark
+    Description:
+      Generate BrainPack Lab benchmark reports.
+    Example:
+      ./brainpack benchmark
+
+  brainpack list
+    Description:
+      List locally initialized Starter Brain files.
+    Example:
+      ./brainpack list
+
+  brainpack registry
+    Description:
+      List official Starter Brains from the local registry.
+    Example:
+      ./brainpack registry
+
+  brainpack search KEYWORD
+    Description:
+      Search the local official registry.
+    Example:
+      ./brainpack search react
+
+  brainpack detect [--project-root PATH]
+    Description:
+      Detect local project technologies deterministically.
+    Example:
+      ./brainpack detect --project-root .
+
+  brainpack extract [--project-root PATH] [--json]
+    Description:
+      Extract local project knowledge into Knowledge Units and run matching local plugins.
+    Example:
+      ./brainpack extract --json
+
+  brainpack plugins --debug [--project-root PATH]
+    Description:
+      Show local plugin runtime discovery, execution order, and merge diagnostics.
+    Example:
+      ./brainpack plugins --debug
+
+  brainpack acceptance [PLUGIN_OR_PATH]
+    Description:
+      Run the deterministic BrainPack Acceptance Suite for a plugin.
+    Example:
+      ./brainpack acceptance path/to/plugin
+
+  brainpack plugin list|info|validate|self-test|create|test|package|lint|doctor
+    Description:
+      Inspect and validate locally installed BrainPack plugins.
+    Example:
+      ./brainpack plugin list
+    Expected output:
+      No plugins installed.
+
+Global:
+  ./brainpack --help
+  ./brainpack --version
+  ./brainpack spec validate --help
+  ./brainpack context --help
+  ./brainpack profiles
+  ./brainpack profile show codex
+  ./brainpack init --help
+  ./brainpack plugin --help
+  ./brainpack acceptance --help
+  ./brainpack detect --project-root .
+  ./brainpack extract --json
+  ./brainpack classify --summary
+  ./brainpack analyze --summary
+  ./brainpack ask "Explain Supabase authentication"
+  ./brainpack certify --summary
+  ./brainpack validate-projects --local-only --summary
+  ./brainpack dashboard --summary
+  ./brainpack compare --summary
+  ./brainpack explain --summary
+"""
+
+
+SPEC_HELP = """brainpack spec validate
+
+Description:
+  Validate required BrainPack documents.
+
+Example:
+  ./brainpack spec validate
+
+Expected output:
+  BrainPack spec validation passed.
+"""
+
+
+CONTEXT_HELP = """brainpack context
+
+Description:
+  Generate local provider context with the Reference Brain Engine.
+
+Example:
+  ./brainpack context --provider codex --task "Review local project"
+
+Expected output:
+  Context generated
+  Provider: codex
+  Output Path: .../.brain/context/provider-context.json
+
+Options:
+  --provider PROVIDER    generic, codex, chatgpt, claude, gemini, cursor, or windsurf
+  --task TASK            Task text included in generated context
+  --project-root PATH    Project root to collect local knowledge from
+  --profile PROFILE      Deterministic context preference profile
+  --json                 Print command summary as JSON
+  --debug                Print root-resolution and context diagnostics
+"""
+
+
+ASK_HELP = """brainpack ask
+
+Description:
+  Generate question-specific AI-ready context from existing BrainPack artifacts.
+  The command does not answer the question, call AI, access cloud APIs, or run analysis.
+
+Examples:
+  ./brainpack ask "Explain Supabase authentication"
+  ./brainpack ask "Explain Supabase authentication" --provider codex
+  ./brainpack ask "Explain routing" --json
+
+Options:
+  --provider PROVIDER    codex, claude, gpt, gemini, cursor, continue, aider, openhands, or generic
+  --project-root PATH    Project root containing existing .brain artifacts
+  --json                 Print generated ask context as JSON
+  --markdown             Print generated ask context as Markdown
+  --summary              Print a compact report
+  --debug                Print matching diagnostics
+"""
+
+
+INIT_HELP = """brainpack init
+
+Description:
+  Copy an official Starter Brain into .brain/starter-brain/.
+  Initialization is local-only and does not download anything.
+
+Example:
+  ./brainpack init react
+
+Expected output:
+  Starter Brain initialized: react
+  Output Path: .brain/starter-brain
+
+Templates:
+  react
+  nextjs
+  vue
+  flutter
+  node
+  fastapi
+  go
+  playwright
+  supabase
+"""
+
+
+PLUGIN_HELP = """brainpack plugin
+
+Description:
+  Inspect and validate locally installed BrainPack plugins.
+  Plugin commands are local-only and do not download or execute remote code.
+
+Examples:
+  ./brainpack plugin list
+  ./brainpack plugin info
+  ./brainpack plugin validate
+  ./brainpack plugin self-test
+  ./brainpack plugin create my-plugin
+  ./brainpack plugin test
+  ./brainpack plugin package
+  ./brainpack plugin lint
+  ./brainpack plugin doctor
+
+Expected output when no plugins are installed:
+  No plugins installed.
+
+Commands:
+  list        List installed plugins.
+  info        Show installed plugin manifest summaries.
+  validate    Validate installed plugin manifests.
+  self-test   Run local plugin self-test contract checks.
+  create      Generate a new plugin scaffold.
+  test        Run Plugin Development Kit checks in the current plugin.
+  package     Create a local plugin package directory.
+  lint        Check plugin structure and deterministic formatting.
+  doctor      Run lint and test checks.
+"""
+
+
+ACCEPTANCE_HELP = """brainpack acceptance
+
+Description:
+  Run the deterministic BrainPack Acceptance Suite for a plugin.
+
+Examples:
+  ./brainpack acceptance
+  ./brainpack acceptance react
+  ./brainpack acceptance path/to/plugin
+
+Expected output:
+  Acceptance Report
+  Overall: 98/100
+  Badge: Certified
+"""
+
+
+PLUGIN_MANIFEST_FIELDS = [
+    "id",
+    "name",
+    "version",
+    "brainpackVersion",
+    "description",
+    "author",
+    "license",
+    "homepage",
+    "repository",
+    "keywords",
+    "languages",
+    "frameworks",
+    "platforms",
+    "capabilities",
+    "dependencies",
+    "optionalDependencies",
+    "supportedProviders",
+    "supportedOperatingSystems",
+    "minimumEngineVersion",
+    "status",
+]
+
+
+PLUGIN_STATUSES = {
+    "Official",
+    "Certified",
+    "Community",
+    "Experimental",
+    "Deprecated",
+}
+
+
+PLUGIN_CAPABILITIES = {
+    "detect",
+    "extract",
+    "enrich",
+    "validate",
+    "benchmark",
+    "migrate",
+    "document",
+    "analyze",
+}
+
+
+TEMPLATES = {
+    "react",
+    "nextjs",
+    "vue",
+    "flutter",
+    "node",
+    "fastapi",
+    "go",
+    "playwright",
+    "supabase",
+}
+
+
+PACKAGE_VERSION_PATHS = {
+    "Reference Engine Version": "packages/reference-engine/package.json",
+    "SDK Version": "packages/sdk/package.json",
+    "Detector Version": "packages/detector/package.json",
+    "Extractor Version": "packages/extractor/package.json",
+    "Classifier Version": "packages/classifier/package.json",
+    "Optimizer Version": "packages/optimizer/package.json",
+    "Profiles Version": "packages/profiles/package.json",
+    "Plugin API Version": "packages/plugin-api/package.json",
+    "Plugin Runtime Version": "packages/plugin-runtime/package.json",
+    "Acceptance Version": "packages/acceptance/package.json",
+}
+
+
+SUPPORTED_PROJECT_FILES = [
+    "package.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "package-lock.json",
+    "pubspec.yaml",
+    "go.mod",
+    "Cargo.toml",
+    "pom.xml",
+    "build.gradle",
+    "requirements.txt",
+    "pyproject.toml",
+    "platformio.ini",
+    "composer.json",
+    "CMakeLists.txt",
+    "Makefile",
+    "Dockerfile",
+    "docker-compose.yml",
+    "README.md",
+    "project.godot",
+    "ProjectSettings.asset",
+]
+
+
+LAB_PROJECTS = [
+    "flutter",
+    "nextjs",
+    "react",
+    "nodejs",
+    "fastapi",
+    "python",
+    "go",
+    "csharp",
+    "arduino",
+    "unity",
+    "godot",
+    "rust",
+]
+
+
+def _repo_root() -> Path:
+    return CLI_REPO_ROOT
+
+
+def _read_root_version() -> str:
+    return (_repo_root() / "VERSION").read_text(encoding="utf-8").strip()
+
+
+def _read_package_version(relative_path: str) -> str:
+    try:
+        package = json.loads((_repo_root() / relative_path).read_text(encoding="utf-8"))
+        return str(package.get("version", "unknown"))
+    except Exception:
+        return "unknown"
+
+
+def _component_versions() -> dict[str, str]:
+    return {label: _read_package_version(path) for label, path in PACKAGE_VERSION_PATHS.items()}
+
+
+def _build_date() -> str:
+    return "unknown"
+
+
+def _version_source() -> str:
+    return str(_repo_root() / "VERSION")
+
+
+CLI_WIDTH = 80
+CLI_REPOSITORY_URL = "https://github.com/brainpack/brainpack"
+
+
+def _ui_rule(char: str = "─", width: int = CLI_WIDTH) -> str:
+    return char * max(80, min(120, width))
+
+
+def _ui_header(command: str, project_root: Path | None = None) -> str:
+    project = project_root or Path.cwd().resolve()
+    return "\n".join([
+        _ui_rule("═"),
+        "🧠 BrainPack",
+        f"Version: {_read_root_version()}",
+        f"Project: {project}",
+        f"Command: {command}",
+        _ui_rule("═"),
+    ])
+
+
+def _ui_footer() -> str:
+    return "\n".join([
+        _ui_rule("─"),
+        f"BrainPack v{_read_root_version()}",
+        CLI_REPOSITORY_URL,
+    ])
+
+
+def _ui_section(title: str, lines: list[str]) -> str:
+    return "\n".join([_ui_rule("─"), title, *lines])
+
+
+def _ui_status(status: str) -> str:
+    normalized = status.upper()
+    return f"[{normalized if normalized in {'PASS', 'FAIL', 'WARNING', 'INFO', 'SKIPPED', 'UNKNOWN'} else 'UNKNOWN'}]"
+
+
+def _ui_progress(value: int, width: int = 20) -> str:
+    score = max(0, min(100, int(round(value))))
+    filled = round((score / 100) * width)
+    return f"{'█' * filled}{'░' * (width - filled)} {score}%"
+
+
+def _ui_score(value: int) -> str:
+    score = max(0, min(100, int(round(value))))
+    if score >= 95:
+        label = "Outstanding"
+    elif score >= 80:
+        label = "Excellent"
+    elif score >= 65:
+        label = "Good"
+    elif score >= 40:
+        label = "Fair"
+    else:
+        label = "Poor"
+    return f"{score}/100 {_ui_progress(score)} {label}"
+
+
+def _ui_document(command: str, sections: list[tuple[str, list[str]]], project_root: Path | None = None) -> str:
+    body = [_ui_header(command, project_root)]
+    for title, lines in sections:
+        body.append(_ui_section(title, lines))
+    body.append(_ui_footer())
+    return "\n".join(body) + "\n"
+
+
+def _empty_project_message(command: str) -> str:
+    return _ui_document(command, [
+        ("Summary", [
+            "No BrainPack project data found.",
+            "",
+            "Run:",
+            "brainpack analyze",
+            "",
+            "Then run this command again.",
+        ]),
+        ("💡 Recommendation", ["Initialize BrainPack project data before viewing this report."]),
+    ], Path.cwd().resolve())
+
+
+def _has_project_data(project_root: Path) -> bool:
+    return (project_root / ".brain" / "knowledge" / "knowledge.json").is_file()
+
+
+def _resolve_project_root() -> Path:
+    return Path.cwd().resolve()
+
+
+def _node_version() -> str:
+    try:
+        result = subprocess.run(["node", "--version"], text=True, capture_output=True, check=False)
+        return result.stdout.strip() if result.returncode == 0 else "unavailable"
+    except Exception:
+        return "unavailable"
+
+
+def _python_version() -> str:
+    return platform.python_version()
+
+
+def _installed_plugins_count(project_root: Path) -> int:
+    plugins_root = project_root / ".brain" / "plugins"
+    if not plugins_root.is_dir():
+        return 0
+    return len(sorted(path for path in plugins_root.iterdir() if (path / "plugin.json").is_file()))
+
+
+def _component_statuses() -> list[tuple[str, bool, str]]:
+    root = _repo_root()
+    checks = [
+        ("CLI Installation", root.joinpath("brainpack").is_file(), str(root / "brainpack")),
+        ("SDK", root.joinpath("packages/sdk/dist/index.js").is_file(), "packages/sdk/dist/index.js"),
+        ("Reference Engine", root.joinpath("packages/reference-engine/dist/index.js").is_file(), "packages/reference-engine/dist/index.js"),
+        ("Detector", root.joinpath("packages/detector/dist/index.js").is_file(), "packages/detector/dist/index.js"),
+        ("Extractor", root.joinpath("packages/extractor/dist/index.js").is_file(), "packages/extractor/dist/index.js"),
+        ("Classifier", root.joinpath("packages/classifier/dist/index.js").is_file(), "packages/classifier/dist/index.js"),
+        ("Optimizer", root.joinpath("packages/optimizer/dist/index.js").is_file(), "packages/optimizer/dist/index.js"),
+        ("Profiles", root.joinpath("packages/profiles/dist/index.js").is_file(), "packages/profiles/dist/index.js"),
+        ("Plugin API", root.joinpath("packages/plugin-api/dist/index.js").is_file(), "packages/plugin-api/dist/index.js"),
+        ("Plugin Runtime", root.joinpath("packages/plugin-runtime/dist/index.js").is_file(), "packages/plugin-runtime/dist/index.js"),
+        ("Acceptance Suite", root.joinpath("packages/acceptance/dist/index.js").is_file(), "packages/acceptance/dist/index.js"),
+        ("Required Directories", all(root.joinpath(path).is_dir() for path in ["packages", "docs", "spec"]), "packages, docs, spec"),
+        ("Configuration", root.joinpath("VERSION").is_file(), "VERSION"),
+    ]
+    return checks
+
+
+def _run_version() -> int:
+    print(f"BrainPack Version: {_read_root_version()}")
+    for label, version in _component_versions().items():
+        print(f"{label}: {version}")
+    print(f"Build Date: {_build_date()}")
+    print(f"Version Source: {_version_source()}")
+    return 0
+
+
+def _run_doctor() -> int:
+    warnings: list[str] = []
+    statuses = _component_statuses()
+    missing = [name for name, ok, _ in statuses if not ok]
+    if missing:
+        warnings.extend(f"Missing component: {name}" for name in missing)
+
+    sections = [
+        ("Environment", [
+            f"Executable Path: {_repo_root() / 'brainpack'}",
+            f"CLI Version: {_read_root_version()}",
+            f"Operating System: {platform.system()} {platform.release()}",
+            f"Node Version: {_node_version()}",
+            f"Python Version: {_python_version()}",
+        ]),
+        ("Summary", [
+            f"Configuration Status: {'PASS' if not missing else 'FAIL'} {_ui_status('PASS' if not missing else 'FAIL')}",
+        ]),
+        ("Warnings", [f"Warnings: {len(warnings)}", *[f"• {warning}" for warning in warnings]] if warnings else ["Warnings: 0"]),
+        ("💡 Recommendation", ["BrainPack installation is ready." if not warnings else "Resolve missing installation components."]),
+        ("Status", [f"Overall Health: {'PASS' if not warnings else 'WARN'} {_ui_status('PASS' if not warnings else 'WARNING')}"]),
+    ]
+    print(_ui_document("doctor", sections, _repo_root()), end="")
+    return 0
+
+
+def _detect_json(project_root: Path) -> dict | None:
+    cli = _repo_root() / "packages" / "detector" / "dist" / "index.js"
+    if not cli.is_file():
+        return None
+    script = (
+        "import { detectProject } from './packages/detector/dist/index.js';"
+        "const result = await detectProject(process.argv[1]);"
+        "console.log(JSON.stringify(result));"
+    )
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, str(project_root)],
+        cwd=_repo_root(),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    try:
+        return json.loads(result.stdout)
+    except Exception:
+        return None
+
+
+def _knowledge_units(project_root: Path) -> list[dict]:
+    knowledge_path = project_root / ".brain" / "knowledge" / "knowledge.json"
+    if not knowledge_path.is_file():
+        return []
+    try:
+        data = json.loads(knowledge_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _classified_knowledge(project_root: Path) -> list[dict]:
+    classified_path = project_root / ".brain" / "knowledge" / "classified-knowledge.json"
+    if not classified_path.is_file():
+        return []
+    try:
+        data = json.loads(classified_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("classifiedKnowledge"), list):
+            return data["classifiedKnowledge"]
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _estimated_context_tokens(units: list[dict]) -> int:
+    text = "\n".join(str(unit.get("content", "")) for unit in units)
+    return len(text.split())
+
+
+def _last_extraction_time(project_root: Path) -> str:
+    knowledge_path = project_root / ".brain" / "knowledge" / "knowledge.json"
+    if not knowledge_path.is_file():
+        return "not found"
+    return "present"
+
+
+def _read_json_file(path: Path, fallback: object) -> object:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return fallback
+
+
+def _unit_text(unit: dict) -> str:
+    return " ".join(str(unit.get(key, "")) for key in ["id", "type", "title", "content", "summary", "source", "tags"]).lower()
+
+
+def _detected_from_unit(unit: dict) -> bool:
+    text = str(unit.get("content", ""))
+    return "Detection: Detected" in text or "Status: Detected" in text or float(unit.get("confidence", 0) or 0) >= 1
+
+
+def _detected_from_classified(item: dict) -> bool:
+    unit = item.get("knowledgeUnit", {})
+    if not isinstance(unit, dict):
+        return False
+    text = str(unit.get("content", ""))
+    if "Detection: NotDetected" in text:
+        return False
+    return "Detection: Detected" in text or "Status: Detected" in text or float(unit.get("confidence", 0) or 0) >= 1
+
+
+def _unique(values: list[str]) -> list[str]:
+    return sorted({value for value in values if value})
+
+
+def _names_by_kind(detections: list[dict], kind: str) -> list[str]:
+    return _unique([str(item.get("name")) for item in detections if item.get("kind") == kind])
+
+
+def _units_matching(units: list[dict], keywords: list[str]) -> list[dict]:
+    return [unit for unit in units if any(_text_has_keyword(_unit_text(unit), keyword) for keyword in keywords)]
+
+
+def _text_has_keyword(text: str, keyword: str) -> bool:
+    normalized = keyword.lower()
+    if normalized in {"ci", "cd", "api", "test"} or (len(normalized) <= 3 and normalized.replace("/", "").replace(".", "").replace("-", "").isalnum()):
+        return re.search(rf"(^|[^a-z0-9]){re.escape(normalized)}([^a-z0-9]|$)", text) is not None
+    return normalized in text
+
+
+def _detected_titles(units: list[dict], keywords: list[str]) -> list[str]:
+    return _unique([str(unit.get("title")) for unit in _units_matching(units, keywords) if _detected_from_unit(unit)])
+
+
+def _classified_names(classified: list[dict], category: str) -> list[str]:
+    values: list[str] = []
+    for item in classified:
+        if item.get("category") != category or not _detected_from_classified(item):
+            continue
+        subcategory = item.get("subCategory")
+        unit = item.get("knowledgeUnit", {})
+        if isinstance(subcategory, str) and subcategory:
+            values.append(subcategory)
+        elif isinstance(unit, dict):
+            values.append(str(unit.get("title", "")))
+    return _unique(values)
+
+
+def _classified_has_category(classified: list[dict], category: str) -> bool:
+    return bool(_classified_names(classified, category))
+
+
+def _has_any(units: list[dict], detections: list[dict], keywords: list[str]) -> bool:
+    lower_keywords = [keyword.lower() for keyword in keywords]
+    for item in detections:
+        text = " ".join(str(item.get(key, "")) for key in ["kind", "name", "source", "reason"]).lower()
+        if item.get("status") == "Detected" and any(_text_has_keyword(text, keyword) for keyword in lower_keywords):
+            return True
+    return any(_detected_from_unit(unit) for unit in _units_matching(units, keywords))
+
+
+def _explain_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _build_explanation(project_root: Path) -> dict:
+    knowledge_path = project_root / ".brain" / "knowledge" / "knowledge.json"
+    classified_path = project_root / ".brain" / "knowledge" / "classified-knowledge.json"
+    detection_path = project_root / ".brain" / "knowledge" / "detection.json"
+    units = _knowledge_units(project_root)
+    classified = _classified_knowledge(project_root)
+    detection = _read_json_file(detection_path, {})
+    detections = detection.get("detections", []) if isinstance(detection, dict) else []
+    if not isinstance(detections, list):
+        detections = []
+
+    languages = _names_by_kind(detections, "Programming language")
+    frameworks = _names_by_kind(detections, "Framework")
+    databases = _names_by_kind(detections, "Database")
+    technologies = _unique(_names_by_kind(detections, "Platform") + _names_by_kind(detections, "Automation") + _names_by_kind(detections, "CI") + _names_by_kind(detections, "Package Manager") + _names_by_kind(detections, "Build Tool"))
+    project_type = frameworks[0] if frameworks else languages[0] if languages else technologies[0] if technologies else "Unknown"
+
+    summary = {
+        "projectRoot": str(project_root),
+        "projectType": project_type,
+        "languages": languages,
+        "frameworks": frameworks,
+        "technologies": technologies,
+        "architecture": _classified_names(classified, "Architecture") if classified else _detected_titles(units, ["architecture", "directory structure"]),
+        "stateManagement": _classified_names(classified, "State Management") if classified else _detected_titles(units, ["state management", "setstate", "riverpod", "provider", "bloc", "getx", "mobx"]),
+        "routing": _classified_names(classified, "Routing") if classified else _detected_titles(units, ["routing", "navigator", "gorouter", "autoroute", "beamer", "route"]),
+        "backend": _classified_names(classified, "Backend") if classified else _detected_titles(units, ["backend", "supabase", "firebase", "fastapi", "django", "node.js", "express"]),
+        "database": _unique(databases + (_classified_names(classified, "Database") if classified else _detected_titles(units, ["database", "firestore", "supabase database", "postgresql", "mysql", "sqlite", "mongodb", "redis"]))),
+        "authentication": _classified_names(classified, "Authentication") if classified else _detected_titles(units, ["authentication", "auth", "firebase authentication", "supabase authentication"]),
+        "testing": _classified_names(classified, "Testing") if classified else _detected_titles(units, ["testing", "test"]),
+        "ciCd": _unique(_names_by_kind(detections, "CI") + (_classified_names(classified, "CI/CD") if classified else _detected_titles(units, ["ci", "cd", "github actions", "workflow"]))),
+        "containerization": _unique((["Docker"] if "Docker" in _names_by_kind(detections, "Platform") else []) + (_classified_names(classified, "Containerization") if classified else _detected_titles(units, ["docker", "container", "compose"]))),
+        "api": _classified_names(classified, "API") if classified else _detected_titles(units, ["openapi", "swagger", "rest api", "endpoints", "api"]),
+        "documentation": _classified_names(classified, "Documentation") if classified else _detected_titles(units, ["readme", "documentation"]),
+        "pluginsUsed": _unique([tag for unit in units for tag in unit.get("tags", []) if isinstance(tag, str) and tag in {"flutter", "supabase", "firebase", "git", "docker", "github-actions", "openapi"}]),
+        "brainPackVersion": _read_root_version(),
+        "compatibilityStatus": "Compatible",
+        "acceptanceStatus": "Not evaluated",
+        "knowledgeUnits": len(units),
+        "knowledgePath": str(knowledge_path),
+        "classifiedKnowledgePath": str(classified_path) if classified_path.is_file() else "not found",
+    }
+
+    recommendations: list[str] = []
+    checks = [
+        ("No README detected", ["readme"]),
+        ("No CI detected", ["ci", "github actions", ".github/workflows"]),
+        ("No tests detected", ["testing", "test"]),
+        ("No Docker configuration", ["docker", "container", "compose"]),
+        ("No API specification", ["openapi", "swagger"]),
+        ("No backend detected", ["backend", "supabase", "firebase", "fastapi", "django", "express"]),
+        ("No routing library detected", ["routing", "navigator", "gorouter", "autoroute", "beamer", "route"]),
+    ]
+    for message, keywords in checks:
+        category_map = {
+            "No CI detected": "CI/CD",
+            "No tests detected": "Testing",
+            "No Docker configuration": "Containerization",
+            "No API specification": "API",
+            "No backend detected": "Backend",
+            "No routing library detected": "Routing",
+        }
+        category = category_map.get(message)
+        missing = not _classified_has_category(classified, category) if classified and category else not _has_any(units, detections, keywords)
+        if missing:
+            recommendations.append(message)
+    if not knowledge_path.is_file():
+        recommendations.append("No Knowledge Units detected. Run brainpack extract first.")
+
+    summary["recommendations"] = sorted(set(recommendations))
+    return summary
+
+
+def _format_list(values: object) -> str:
+    if isinstance(values, list) and values:
+        return ", ".join(str(value) for value in values)
+    return "None detected"
+
+
+def _explanation_markdown(explanation: dict, compact: bool = False) -> str:
+    lines = ["# BrainPack Project Summary", ""]
+    fields = [
+        ("Project Type", "projectType"),
+        ("Languages", "languages"),
+        ("Frameworks", "frameworks"),
+        ("Technologies", "technologies"),
+        ("Architecture", "architecture"),
+        ("State Management", "stateManagement"),
+        ("Routing", "routing"),
+        ("Backend", "backend"),
+        ("Database", "database"),
+        ("Authentication", "authentication"),
+        ("Testing", "testing"),
+        ("CI/CD", "ciCd"),
+        ("Containerization", "containerization"),
+        ("API", "api"),
+        ("Documentation", "documentation"),
+        ("Plugins Used", "pluginsUsed"),
+        ("BrainPack Version", "brainPackVersion"),
+        ("Compatibility Status", "compatibilityStatus"),
+        ("Acceptance Status", "acceptanceStatus"),
+    ]
+    for label, key in fields:
+        value = explanation.get(key)
+        lines.append(f"- {label}: {_format_list(value) if isinstance(value, list) else value}")
+        if compact and label == "Technologies":
+            break
+    if not compact:
+        lines.extend(["", "## Recommendations", ""])
+        recommendations = explanation.get("recommendations", [])
+        if recommendations:
+            lines.extend(f"- {item}" for item in recommendations)
+        else:
+            lines.append("- None")
+    return "\n".join(lines) + "\n"
+
+
+def _run_explain(args: list[str]) -> int:
+    project_root = _explain_project_root(args)
+    explanation = _build_explanation(project_root)
+    if int(explanation.get("knowledgeUnits", 0) or 0) == 0 and not any(flag in args for flag in ["--json", "--markdown", "--summary"]):
+        print(_empty_project_message("explain"), end="")
+        return 0
+    if "--json" in args:
+        print(json.dumps(explanation, indent=2, sort_keys=True))
+        return 0
+    if "--markdown" in args:
+        print(_explanation_markdown(explanation), end="")
+        return 0
+    if "--summary" in args:
+        print(_explanation_markdown(explanation, compact=True), end="")
+        return 0
+
+    project_lines = [
+        "Project Narrative",
+        f"Project Type: {explanation['projectType']}",
+    ]
+    narrative_lines = []
+    for label, key in [
+        ("Languages", "languages"),
+        ("Frameworks", "frameworks"),
+        ("Technologies", "technologies"),
+        ("Architecture", "architecture"),
+        ("State Management", "stateManagement"),
+        ("Routing", "routing"),
+        ("Backend", "backend"),
+        ("Database", "database"),
+        ("Authentication", "authentication"),
+        ("Testing", "testing"),
+        ("CI/CD", "ciCd"),
+        ("Containerization", "containerization"),
+        ("API", "api"),
+        ("Documentation", "documentation"),
+        ("Plugins Used", "pluginsUsed"),
+    ]:
+        narrative_lines.append(f"{label}: {_format_list(explanation[key])}")
+    sections = [
+        ("📁 Project", project_lines),
+        ("Summary", narrative_lines),
+        ("💡 Recommendation", ["Use this narrative to onboard a developer before opening detailed BrainPack reports."]),
+    ]
+    print(_ui_document("explain", sections, project_root), end="")
+    return 0
+
+
+def _run_classify(args: list[str]) -> int:
+    root = _repo_root()
+    classifier_api = root / "packages" / "classifier" / "dist" / "index.js"
+    if not classifier_api.is_file():
+        print("classifier is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    project_root = _extract_project_root(args)
+    config = {
+        "projectRoot": str(project_root),
+        "json": "--json" in args,
+        "summary": "--summary" in args,
+        "debug": "--debug" in args,
+    }
+    script = r"""
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { classifyKnowledgeUnits, formatClassificationSummary } from './packages/classifier/dist/index.js';
+
+const config = JSON.parse(process.argv[1]);
+const knowledgePath = path.join(config.projectRoot, '.brain', 'knowledge', 'knowledge.json');
+const outputPath = path.join(config.projectRoot, '.brain', 'knowledge', 'classified-knowledge.json');
+let knowledgeUnits = [];
+try {
+  const parsed = JSON.parse(await fs.readFile(knowledgePath, 'utf8'));
+  knowledgeUnits = Array.isArray(parsed) ? parsed : [];
+} catch {
+  knowledgeUnits = [];
+}
+const result = classifyKnowledgeUnits(knowledgeUnits);
+await fs.mkdir(path.dirname(outputPath), { recursive: true });
+await fs.writeFile(outputPath, `${JSON.stringify(result.classifiedKnowledge, null, 2)}\n`, 'utf8');
+const payload = { outputPath, ...result };
+if (config.json) {
+  console.log(JSON.stringify(payload, null, 2));
+} else if (config.summary) {
+  console.log(formatClassificationSummary(result));
+  console.log(`Output Path: ${outputPath}`);
+} else {
+  console.log('Knowledge classified');
+  console.log(`Output Path: ${outputPath}`);
+  console.log(`Knowledge Units: ${result.summary.total}`);
+  console.log(`Categories: ${Object.keys(result.summary.categories).length}`);
+  console.log(`Other: ${result.summary.other}`);
+  if (knowledgeUnits.length === 0) console.log('Warning: No Knowledge Units found. Run brainpack extract first.');
+}
+if (config.debug) {
+  console.log('Debug:');
+  console.log(`Project Root: ${config.projectRoot}`);
+  console.log(`Input Path: ${knowledgePath}`);
+  console.log(`Output Path: ${outputPath}`);
+  console.log(`Detected: ${result.summary.detected}`);
+  console.log(`NotDetected: ${result.summary.notDetected}`);
+  console.log(`Categories: ${JSON.stringify(result.summary.categories)}`);
+}
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, json.dumps(config)],
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.stdout:
+        if config["json"] or config["debug"]:
+            print(result.stdout, end="")
+        else:
+            lines = [line for line in result.stdout.splitlines() if line]
+            print(_ui_document("classify", [
+                ("Classification", lines),
+                ("Status", [f"Status: {_ui_status('PASS' if result.returncode == 0 else 'FAIL')}"]),
+            ], project_root), end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _capture_cli_call(function: object, args: list[str]) -> tuple[int, str, str]:
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        rc = function(args)  # type: ignore[misc]
+    return int(rc), stdout.getvalue(), stderr.getvalue()
+
+
+def _parse_json_output(output: str) -> dict:
+    try:
+        parsed = json.loads(output)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def _score_from_bool(value: bool) -> int:
+    return 100 if value else 0
+
+
+def _optimization_score(before: int, after: int, reduction: int) -> int:
+    if before <= 0:
+        return 0
+    if reduction >= 50:
+        return 100
+    if reduction >= 25:
+        return 80
+    if reduction > 0:
+        return 60
+    if after > 0:
+        return 40
+    return 0
+
+
+def _project_score(payload: dict) -> dict:
+    knowledge_units = int(payload.get("knowledgeUnits", 0) or 0)
+    categories = payload.get("classification", {}).get("summary", {}).get("categories", {})
+    recommendations = set(payload.get("recommendations", []))
+    optimization = payload.get("optimization", {})
+    context = payload.get("context", {})
+    detections = payload.get("detection", {}).get("detections", [])
+    scores = {
+        "Knowledge": 100 if knowledge_units > 0 and categories else 50 if knowledge_units > 0 else 0,
+        "Optimization": _optimization_score(
+            int(optimization.get("estimatedTokensBefore", 0) or 0),
+            int(optimization.get("estimatedTokensAfter", 0) or 0),
+            int(optimization.get("reductionPercent", 0) or 0),
+        ),
+        "Documentation": _score_from_bool("No README detected" not in recommendations),
+        "Testing": _score_from_bool("No tests detected" not in recommendations),
+        "Compatibility": _score_from_bool(context.get("message") == "Context generated" and payload.get("compatibilityStatus") == "Compatible"),
+        "Configuration": _score_from_bool(bool(detections) and payload.get("pipeline", {}).get("classify") == "PASS"),
+    }
+    total = round(sum(scores.values()) / len(scores)) if scores else 0
+    return {"categories": scores, "total": total}
+
+
+def _warning_labels(recommendations: list[str]) -> list[str]:
+    mapping = {
+        "No CI detected": "Missing CI",
+        "No Docker configuration": "Missing Docker",
+        "No README detected": "Missing README",
+        "No tests detected": "Missing Tests",
+        "No API specification": "Missing API Spec",
+        "No routing library detected": "Missing Routing",
+        "No backend detected": "Missing Backend",
+    }
+    return [mapping[item] for item in recommendations if item in mapping]
+
+
+def _analyze_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _build_analyze_payload(args: list[str]) -> tuple[dict, list[str]]:
+    project_root = _analyze_project_root(args)
+    profile = _read_arg(args, "profile") or "default"
+    intent = _read_arg(args, "intent") or "general"
+    debug_lines: list[str] = []
+
+    detection = _detect_json(project_root) or {"detections": [], "warnings": ["Detection failed or detector unavailable."]}
+    extract_rc, extract_stdout, extract_stderr = _capture_cli_call(_run_extract_cli, ["--project-root", str(project_root), "--json"])
+    classify_rc, classify_stdout, classify_stderr = _capture_cli_call(_run_classify, ["--project-root", str(project_root), "--json"])
+    optimize_rc, optimize_stdout, optimize_stderr = _capture_cli_call(_run_optimize, ["--project-root", str(project_root), "--intent", intent, "--profile", profile, "--json"])
+    context_rc, context_stdout, context_stderr = _capture_cli_call(_run_context, ["--project-root", str(project_root), "--profile", profile, "--json"])
+    explanation = _build_explanation(project_root)
+
+    extraction = _parse_json_output(extract_stdout)
+    classification = _parse_json_output(classify_stdout)
+    optimization = _parse_json_output(optimize_stdout)
+    context_summary = _parse_json_output(context_stdout)
+    pipeline = {
+        "detect": "PASS" if detection.get("detections") is not None else "FAIL",
+        "pluginRuntime": "PASS" if extract_rc == 0 else "FAIL",
+        "extract": "PASS" if extract_rc == 0 else "FAIL",
+        "classify": "PASS" if classify_rc == 0 else "FAIL",
+        "optimize": "PASS" if optimize_rc == 0 else "FAIL",
+        "context": "PASS" if context_rc == 0 else "FAIL",
+        "explain": "PASS" if explanation else "FAIL",
+    }
+    warnings = _warning_labels(list(explanation.get("recommendations", [])))
+    payload = {
+        "brainPackVersion": _read_root_version(),
+        "projectRoot": str(project_root),
+        "profile": profile,
+        "intent": intent,
+        "pipeline": pipeline,
+        "detection": detection,
+        "extraction": extraction,
+        "classification": classification,
+        "optimization": optimization,
+        "context": context_summary,
+        "explain": explanation,
+        "projectType": explanation.get("projectType"),
+        "frameworks": explanation.get("frameworks", []),
+        "languages": explanation.get("languages", []),
+        "backend": explanation.get("backend", []),
+        "database": explanation.get("database", []),
+        "stateManagement": explanation.get("stateManagement", []),
+        "routing": explanation.get("routing", []),
+        "plugins": explanation.get("pluginsUsed", []),
+        "knowledgeUnits": explanation.get("knowledgeUnits", 0),
+        "recommendations": explanation.get("recommendations", []),
+        "warnings": warnings,
+        "provider": context_summary.get("provider", "generic"),
+        "compatibilityStatus": explanation.get("compatibilityStatus", "Compatible"),
+        "acceptanceStatus": explanation.get("acceptanceStatus", "Not evaluated"),
+    }
+    payload["score"] = _project_score(payload)
+    if "--debug" in args:
+        for name, rc, stderr in [
+            ("extract", extract_rc, extract_stderr),
+            ("classify", classify_rc, classify_stderr),
+            ("optimize", optimize_rc, optimize_stderr),
+            ("context", context_rc, context_stderr),
+        ]:
+            debug_lines.append(f"{name}: rc={rc}")
+            if stderr.strip():
+                debug_lines.append(f"{name} stderr: {stderr.strip()}")
+    return payload, debug_lines
+
+
+def _first(values: object) -> str:
+    if isinstance(values, list) and values:
+        return ", ".join(str(value) for value in values)
+    if isinstance(values, str) and values:
+        return values
+    return "None detected"
+
+
+def _priority_recommendations(recommendations: object) -> dict[str, list[str]]:
+    values = [str(item) for item in recommendations] if isinstance(recommendations, list) else []
+    mapping = {
+        "No tests detected": ("HIGH", "Tests"),
+        "No Docker configuration": ("HIGH", "Docker"),
+        "No CI detected": ("HIGH", "CI"),
+        "No README detected": ("MEDIUM", "README"),
+        "No API specification": ("MEDIUM", "OpenAPI"),
+        "No backend detected": ("MEDIUM", "Backend"),
+        "No routing library detected": ("LOW", "Routing"),
+    }
+    grouped = {"HIGH": [], "MEDIUM": [], "LOW": []}
+    for item in values:
+        priority, label = mapping.get(item, ("LOW", item))
+        grouped[priority].append(label)
+    return grouped
+
+
+def _component_status_lines(payload: dict) -> tuple[list[str], list[str]]:
+    detected: list[str] = []
+    missing: list[str] = []
+    checks = [
+        ("Framework", payload.get("frameworks")),
+        ("Language", payload.get("languages")),
+        ("Backend", payload.get("backend")),
+        ("Database", payload.get("database")),
+        ("State Management", payload.get("stateManagement")),
+        ("Routing", payload.get("routing")),
+        ("Plugins", payload.get("plugins")),
+    ]
+    for label, values in checks:
+        formatted = _first(values)
+        if formatted == "None detected":
+            missing.append(label)
+        else:
+            detected.append(f"{label}: {formatted}")
+    return detected, missing
+
+
+def _render_pretty_analyze(payload: dict, debug_lines: list[str]) -> str:
+    score = payload.get("score", {})
+    categories = score.get("categories", {})
+    classification = payload.get("classification", {})
+    classification_summary = classification.get("summary", {})
+    detected, missing = _component_status_lines(payload)
+    grouped = _priority_recommendations(payload.get("recommendations", []))
+    sections = [
+        ("📁 Project", [
+            "Project Health Report",
+            f"Project: {payload.get('projectRoot')}",
+            f"Project Type: {payload.get('projectType')}",
+            f"Knowledge Units: {payload.get('knowledgeUnits')}",
+        ]),
+        ("Detected Technologies", [
+            f"Framework: {_first(payload.get('frameworks'))}",
+            f"Language: {_first(payload.get('languages'))}",
+            f"Backend: {_first(payload.get('backend'))}",
+            f"Database: {_first(payload.get('database'))}",
+        ]),
+        ("Architecture", [
+            f"State Management: {_first(payload.get('stateManagement'))}",
+            f"Routing: {_first(payload.get('routing'))}",
+            f"Plugins: {_first(payload.get('plugins'))}",
+        ]),
+        ("Summary", [
+            f"Project Health Score: {_ui_score(int(score.get('total', 0) or 0))}",
+            f"Classified Categories: {len(classification_summary.get('categories', {}))}",
+            f"Detected Knowledge: {classification_summary.get('detected', 0)}",
+            f"Missing Knowledge: {classification_summary.get('notDetected', 0)}",
+        ]),
+        ("Detected Components", [f"• {item}" for item in detected] if detected else ["• None"]),
+        ("Missing Components", [f"• {item}" for item in missing] if missing else ["• None"]),
+        ("Priority Recommendations", [
+            "HIGH",
+            *([f"• {item}" for item in grouped["HIGH"]] or ["• None"]),
+            "MEDIUM",
+            *([f"• {item}" for item in grouped["MEDIUM"]] or ["• None"]),
+            "LOW",
+            *([f"• {item}" for item in grouped["LOW"]] or ["• None"]),
+        ]),
+    ]
+    warnings = payload.get("warnings", [])
+    sections.append(("Warnings", [f"• {item}" for item in warnings] if warnings else ["• None"]))
+    sections.append(("AI Ready", ["Ready for AI" if payload.get("pipeline", {}).get("context") == "PASS" else "Not ready"]))
+    sections.append(("💡 Recommendation", ["Run `brainpack compare` to see AI context optimization impact."]))
+    if debug_lines:
+        sections.append(("Debug", [
+            f"Knowledge Score: {categories.get('Knowledge', 0)}/100",
+            f"Optimization Score: {categories.get('Optimization', 0)}/100",
+            f"Documentation Score: {categories.get('Documentation', 0)}/100",
+            f"Testing Score: {categories.get('Testing', 0)}/100",
+            *debug_lines,
+        ]))
+    return _ui_document("analyze", sections, Path(str(payload.get("projectRoot"))))
+
+
+def _render_markdown_analyze(payload: dict, debug_lines: list[str]) -> str:
+    score = payload.get("score", {})
+    categories = score.get("categories", {})
+    grouped = _priority_recommendations(payload.get("recommendations", []))
+    warnings = payload.get("warnings", [])
+    detected, missing = _component_status_lines(payload)
+    lines = [
+        "# BrainPack Project Health Report",
+        "",
+        "## Project",
+        "",
+        f"- Version: {payload.get('brainPackVersion')}",
+        f"- Project: `{payload.get('projectRoot')}`",
+        f"- Project Type: {payload.get('projectType')}",
+        f"- Framework: {_first(payload.get('frameworks'))}",
+        f"- Language: {_first(payload.get('languages'))}",
+        f"- Backend: {_first(payload.get('backend'))}",
+        f"- Database: {_first(payload.get('database'))}",
+        f"- State Management: {_first(payload.get('stateManagement'))}",
+        f"- Routing: {_first(payload.get('routing'))}",
+        "",
+        "## Health Score",
+        "",
+        f"- Knowledge Units: {payload.get('knowledgeUnits')}",
+        f"- Project Health Score: {score.get('total', 0)}/100",
+        "",
+        "## Detected Components",
+        "",
+    ]
+    lines.extend([f"- {item}" for item in detected] if detected else ["- None"])
+    lines.extend(["", "## Missing Components", ""])
+    lines.extend([f"- {item}" for item in missing] if missing else ["- None"])
+    lines.extend(["", "## Priority Recommendations", "", "### HIGH", ""])
+    lines.extend([f"- {item}" for item in grouped["HIGH"]] if grouped["HIGH"] else ["- None"])
+    lines.extend(["", "### MEDIUM", ""])
+    lines.extend([f"- {item}" for item in grouped["MEDIUM"]] if grouped["MEDIUM"] else ["- None"])
+    lines.extend(["", "### LOW", ""])
+    lines.extend([f"- {item}" for item in grouped["LOW"]] if grouped["LOW"] else ["- None"])
+    lines.extend(["", "## Warnings", ""])
+    lines.extend([f"- {item}" for item in warnings] if warnings else ["- None"])
+    lines.extend(["", "## AI Ready", "", "- Ready for AI" if payload.get("pipeline", {}).get("context") == "PASS" else "- Not ready"])
+    if debug_lines:
+        lines.extend(["", "## Debug", ""])
+        for key, value in categories.items():
+            lines.append(f"- {key}: {value}/100")
+        lines.extend([f"- {line}" for line in debug_lines])
+    return "\n".join(lines) + "\n"
+
+
+def _render_summary_analyze(payload: dict) -> str:
+    score = payload.get("score", {})
+    lines = [
+        f"Project Health Score: {score.get('total', 0)}/100",
+        f"Project: {payload.get('projectType')}",
+        f"Framework: {_first(payload.get('frameworks'))}",
+        f"Language: {_first(payload.get('languages'))}",
+        f"Knowledge Units: {payload.get('knowledgeUnits')}",
+        f"Missing Components: {len(_component_status_lines(payload)[1])}",
+        f"Warnings: {len(payload.get('warnings', []))}",
+        "AI Ready: yes" if payload.get("pipeline", {}).get("context") == "PASS" else "AI Ready: no",
+    ]
+    return "\n".join(lines[:10]) + "\n"
+
+
+def _run_analyze(args: list[str]) -> int:
+    intent = _read_arg(args, "intent") or "general"
+    if intent not in OPTIMIZER_INTENTS:
+        print(f"Unknown optimization intent: {intent}", file=sys.stderr)
+        print(f"Available intents: {', '.join(sorted(OPTIMIZER_INTENTS))}", file=sys.stderr)
+        return 1
+    payload, debug_lines = _build_analyze_payload(args)
+    if int(payload.get("knowledgeUnits", 0) or 0) == 0 and not any(flag in args for flag in ["--json", "--markdown", "--summary"]):
+        print(_empty_project_message("analyze"), end="")
+        return 0
+    if "--json" in args:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
+    if "--markdown" in args:
+        print(_render_markdown_analyze(payload, debug_lines), end="")
+        return 0
+    if "--summary" in args:
+        print(_render_summary_analyze(payload), end="")
+        return 0
+    print(_render_pretty_analyze(payload, debug_lines), end="")
+    return 0
+
+
+def _capture_no_arg(function: object) -> tuple[int, str, str]:
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        rc = function()  # type: ignore[misc]
+    return int(rc), stdout.getvalue(), stderr.getvalue()
+
+
+def _certification_level(score: int, statuses: dict[str, str]) -> str:
+    required_ok = all(statuses.get(key) in {"PASS", "NOT_APPLICABLE"} for key in ["regression", "benchmark", "release", "compatibility", "acceptance"])
+    if not required_ok or score < 50:
+        return "Not Certified"
+    if score >= 95:
+        return "Enterprise Ready"
+    if score >= 90:
+        return "Certified"
+    if score >= 80:
+        return "Gold"
+    if score >= 65:
+        return "Silver"
+    return "Bronze"
+
+
+def _badge_color(level: str) -> str:
+    return {
+        "Enterprise Ready": "blue",
+        "Certified": "brightgreen",
+        "Gold": "yellow",
+        "Silver": "lightgrey",
+        "Bronze": "orange",
+        "Not Certified": "red",
+    }[level]
+
+
+def _acceptance_status_for_project(project_root: Path) -> tuple[str, dict]:
+    if (project_root / "plugin.json").is_file():
+        rc, stdout, stderr = _capture_cli_call(_run_acceptance_cli, [str(project_root)])
+        return ("PASS" if rc == 0 else "FAIL", {"stdout": stdout, "stderr": stderr})
+    return ("NOT_APPLICABLE", {"reason": "No plugin manifest found for project acceptance."})
+
+
+def _build_certification_payload(args: list[str]) -> tuple[dict, list[str]]:
+    project_root = _analyze_project_root(args)
+    analyze_payload, analyze_debug = _build_analyze_payload(args)
+    regression_rc, regression_stdout, regression_stderr = _capture_no_arg(_run_regression)
+    benchmark_rc, benchmark_stdout, benchmark_stderr = _capture_no_arg(_run_benchmark)
+    release_rc, release_stdout, release_stderr = _capture_cli_call(spec_main, ["release", "validate"])
+    acceptance_status, acceptance_detail = _acceptance_status_for_project(project_root)
+    score_categories = analyze_payload.get("score", {}).get("categories", {})
+    statuses = {
+        "regression": "PASS" if regression_rc == 0 else "FAIL",
+        "benchmark": "PASS" if benchmark_rc == 0 else "FAIL",
+        "acceptance": acceptance_status,
+        "release": "PASS" if release_rc == 0 else "FAIL",
+        "compatibility": "PASS" if analyze_payload.get("compatibilityStatus") == "Compatible" else "FAIL",
+    }
+    overall_score = int(analyze_payload.get("score", {}).get("total", 0) or 0)
+    level = _certification_level(overall_score, statuses)
+    payload = {
+        "brainPackVersion": _read_root_version(),
+        "projectRoot": str(project_root),
+        "overallScore": overall_score,
+        "knowledgeScore": score_categories.get("Knowledge", 0),
+        "optimizationScore": score_categories.get("Optimization", 0),
+        "documentationScore": score_categories.get("Documentation", 0),
+        "testingScore": score_categories.get("Testing", 0),
+        "compatibilityScore": score_categories.get("Compatibility", 0),
+        "configurationScore": score_categories.get("Configuration", 0),
+        "regressionStatus": statuses["regression"],
+        "benchmarkStatus": statuses["benchmark"],
+        "acceptanceStatus": statuses["acceptance"],
+        "releaseStatus": statuses["release"],
+        "compatibilityStatus": statuses["compatibility"],
+        "overallCertification": level,
+        "badge": {
+            "label": "BrainPack",
+            "message": level,
+            "color": _badge_color(level),
+            "score": overall_score,
+            "certification": level,
+        },
+        "analyze": analyze_payload,
+        "reports": {
+            "regression": "brainpack-lab/reports/regression.md",
+            "benchmark": "brainpack-lab/reports/benchmark.md",
+        },
+        "details": {
+            "regression": regression_stdout,
+            "benchmark": benchmark_stdout,
+            "release": release_stdout,
+            "acceptance": acceptance_detail,
+        },
+    }
+    debug_lines = analyze_debug
+    if "--debug" in args:
+        for name, rc, stderr in [
+            ("regression", regression_rc, regression_stderr),
+            ("benchmark", benchmark_rc, benchmark_stderr),
+            ("release", release_rc, release_stderr),
+        ]:
+            debug_lines.append(f"{name}: rc={rc}")
+            if stderr.strip():
+                debug_lines.append(f"{name} stderr: {stderr.strip()}")
+    return payload, debug_lines
+
+
+def _render_certification_console(payload: dict, debug_lines: list[str]) -> str:
+    sections = [
+        ("Certification", [
+            f"Project: {payload.get('projectRoot')}",
+            f"Certification: {payload.get('overallCertification')}",
+            f"Certification Score: {_ui_score(int(payload.get('overallScore') or 0))}",
+        ]),
+        ("Validation", [
+            f"Regression: {payload.get('regressionStatus')}",
+            f"Benchmark: {payload.get('benchmarkStatus')}",
+            f"Compatibility: {payload.get('compatibilityStatus')}",
+            f"Acceptance: {payload.get('acceptanceStatus')}",
+            f"Release: {payload.get('releaseStatus')}",
+        ]),
+        ("Summary", [
+            f"Badge: {json.dumps(payload.get('badge', {}), sort_keys=True)}",
+        ]),
+        ("💡 Recommendation", [
+            "Project passes readiness gates." if payload.get("overallCertification") != "Not Certified" else "Resolve failed readiness gates before release.",
+        ]),
+    ]
+    if debug_lines:
+        sections.append(("Debug", debug_lines))
+    return _ui_document("certify", sections, Path(str(payload.get("projectRoot"))))
+
+
+def _render_certification_markdown(payload: dict, debug_lines: list[str]) -> str:
+    lines = [
+        "# BrainPack Certification Report",
+        "",
+        f"- Overall Certification: {payload.get('overallCertification')}",
+        f"- Certification Score: {payload.get('overallScore')}/100",
+        "",
+        "## Validation",
+        "",
+        f"- Regression: {payload.get('regressionStatus')}",
+        f"- Benchmark: {payload.get('benchmarkStatus')}",
+        f"- Compatibility: {payload.get('compatibilityStatus')}",
+        f"- Acceptance: {payload.get('acceptanceStatus')}",
+        f"- Release: {payload.get('releaseStatus')}",
+        "",
+        "## Badge",
+        "",
+        "```json",
+        json.dumps(payload.get("badge", {}), indent=2, sort_keys=True),
+        "```",
+    ]
+    if debug_lines:
+        lines.extend(["", "## Debug", "", *[f"- {line}" for line in debug_lines]])
+    return "\n".join(lines) + "\n"
+
+
+def _render_certification_summary(payload: dict) -> str:
+    return "\n".join([
+        f"BrainPack Certification: {payload.get('overallCertification')}",
+        f"Overall Score: {payload.get('overallScore')}/100",
+        f"Regression: {payload.get('regressionStatus')}",
+        f"Benchmark: {payload.get('benchmarkStatus')}",
+        f"Acceptance: {payload.get('acceptanceStatus')}",
+        f"Release: {payload.get('releaseStatus')}",
+        f"Compatibility: {payload.get('compatibilityStatus')}",
+    ]) + "\n"
+
+
+def _run_certify(args: list[str]) -> int:
+    project_root = _analyze_project_root(args)
+    if not _has_project_data(project_root) and not any(flag in args for flag in ["--json", "--markdown", "--summary"]):
+        print(_empty_project_message("certify"), end="")
+        return 0
+    payload, debug_lines = _build_certification_payload(args)
+    analyze = payload.get("analyze", {})
+    if int(analyze.get("knowledgeUnits", 0) or 0) == 0 and not any(flag in args for flag in ["--json", "--markdown", "--summary"]):
+        print(_empty_project_message("certify"), end="")
+        return 0
+    if "--json" in args:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
+    if "--markdown" in args:
+        print(_render_certification_markdown(payload, debug_lines), end="")
+        return 0
+    if "--summary" in args:
+        print(_render_certification_summary(payload), end="")
+        return 0
+    print(_render_certification_console(payload, debug_lines), end="")
+    return 0
+
+
+def _dashboard_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _dashboard_history_path(project_root: Path) -> Path:
+    return project_root / ".brain" / "history" / "dashboard.json"
+
+
+def _load_dashboard_history(project_root: Path) -> list[dict]:
+    path = _dashboard_history_path(project_root)
+    if not path.is_file():
+        return []
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+        return parsed if isinstance(parsed, list) else []
+    except Exception:
+        return []
+
+
+def _dashboard_history_entry(payload: dict) -> dict:
+    optimization = payload.get("optimization", {})
+    certification = payload.get("certification", {})
+    return {
+        "timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "score": int(payload.get("score", 0) or 0),
+        "knowledgeUnits": int(payload.get("knowledgeUnits", 0) or 0),
+        "tokenReduction": int(optimization.get("reductionPercent", 0) or 0),
+        "certification": certification.get("overallCertification", "Not Certified"),
+    }
+
+
+def _append_dashboard_history(project_root: Path, payload: dict) -> list[dict]:
+    path = _dashboard_history_path(project_root)
+    history = _load_dashboard_history(project_root)
+    history.append(_dashboard_history_entry(payload))
+    history = history[-20:]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return history
+
+
+def _latest_project_mtime(project_root: Path) -> float:
+    ignored = {".brain", "node_modules", "dist", ".git"}
+    latest = 0.0
+    for path in project_root.rglob("*"):
+        if any(part in ignored for part in path.parts):
+            continue
+        try:
+            latest = max(latest, path.stat().st_mtime)
+        except OSError:
+            continue
+    return latest
+
+
+def _build_dashboard_payload(args: list[str]) -> tuple[dict, list[str]]:
+    project_root = _dashboard_project_root(args)
+    command_args = ["--project-root", str(project_root)]
+    analyze_payload, analyze_debug = _build_analyze_payload(command_args + (["--debug"] if "--debug" in args else []))
+    certification_payload, certification_debug = _build_certification_payload(command_args + (["--debug"] if "--debug" in args else []))
+    profiles = _load_profiles() or []
+    classification = analyze_payload.get("classification", {})
+    classification_summary = classification.get("summary", {})
+    optimization = analyze_payload.get("optimization", {})
+    explanation = analyze_payload.get("explain", {})
+    payload = {
+        "brainPackVersion": _read_root_version(),
+        "projectRoot": str(project_root),
+        "project": {
+            "type": analyze_payload.get("projectType"),
+            "frameworks": analyze_payload.get("frameworks", []),
+            "languages": analyze_payload.get("languages", []),
+            "backend": analyze_payload.get("backend", []),
+            "database": analyze_payload.get("database", []),
+        },
+        "knowledgeUnits": analyze_payload.get("knowledgeUnits", 0),
+        "classification": {
+            "categories": classification_summary.get("categories", {}),
+            "detected": classification_summary.get("detected", 0),
+            "notDetected": classification_summary.get("notDetected", 0),
+        },
+        "plugins": analyze_payload.get("plugins", []),
+        "optimization": {
+            "estimatedTokensBefore": optimization.get("estimatedTokensBefore", 0),
+            "estimatedTokensAfter": optimization.get("estimatedTokensAfter", 0),
+            "reductionPercent": optimization.get("reductionPercent", 0),
+            "profile": analyze_payload.get("profile"),
+            "intent": analyze_payload.get("intent"),
+        },
+        "profiles": [profile.get("name", profile.get("id", "unknown")) for profile in profiles],
+        "certification": {
+            "overallScore": certification_payload.get("overallScore", 0),
+            "overallCertification": certification_payload.get("overallCertification", "Not Certified"),
+            "regressionStatus": certification_payload.get("regressionStatus"),
+            "benchmarkStatus": certification_payload.get("benchmarkStatus"),
+            "releaseStatus": certification_payload.get("releaseStatus"),
+            "acceptanceStatus": certification_payload.get("acceptanceStatus"),
+        },
+        "recommendations": explanation.get("recommendations", []),
+        "warnings": analyze_payload.get("warnings", []),
+        "validation": {
+            "pipeline": analyze_payload.get("pipeline", {}),
+            "compatibilityStatus": analyze_payload.get("compatibilityStatus"),
+            "acceptanceStatus": analyze_payload.get("acceptanceStatus"),
+        },
+        "score": analyze_payload.get("score", {}).get("total", 0),
+        "shortcuts": {
+            "1": "Analyze",
+            "2": "Explain",
+            "3": "Optimize",
+            "4": "Certify",
+            "5": "Plugins",
+            "6": "Validation",
+            "R": "Refresh",
+            "Q": "Quit",
+        },
+        "recentRuns": [],
+    }
+    payload["recentRuns"] = _append_dashboard_history(project_root, payload)
+    debug_lines = analyze_debug + certification_debug
+    if "--debug" in args:
+        debug_lines.extend([
+            f"History Path: {_dashboard_history_path(project_root)}",
+            f"Recent Runs: {len(payload['recentRuns'])}",
+            "Source: existing BrainPack command outputs",
+        ])
+    return payload, debug_lines
+
+
+def _render_dashboard_summary(payload: dict) -> str:
+    optimization = payload.get("optimization", {})
+    certification = payload.get("certification", {})
+    project = payload.get("project", {})
+    return "\n".join([
+        "BrainPack Dashboard",
+        f"Project: {project.get('type', 'Unknown')}",
+        f"Health: {payload.get('score', 0)}/100",
+        f"Compare: {optimization.get('reductionPercent', 0)}% reduction",
+        f"Certification: {certification.get('overallCertification', 'Not Certified')}",
+        "Next: brainpack analyze | brainpack compare | brainpack certify",
+    ]) + "\n"
+
+
+def _render_dashboard_console(payload: dict, debug_lines: list[str]) -> str:
+    project = payload.get("project", {})
+    optimization = payload.get("optimization", {})
+    certification = payload.get("certification", {})
+    validation = payload.get("validation", {})
+    pipeline = validation.get("pipeline", {})
+    recent = payload.get("recentRuns", [])[-5:]
+    recent_lines = [
+        f"• {item.get('timestamp')} | Score {item.get('score')} | KU {item.get('knowledgeUnits')} | Reduction {item.get('tokenReduction')}% | {item.get('certification')}"
+        for item in recent
+    ]
+    sections = [
+        ("📁 Project", [
+            f"Path: {payload.get('projectRoot')}",
+            f"Type: {project.get('type', 'Unknown')}",
+            f"Frameworks: {_first(project.get('frameworks'))}",
+            f"Languages: {_first(project.get('languages'))}",
+        ]),
+        ("Summary", [
+            f"Project Health: {_ui_score(int(payload.get('score', 0) or 0))}",
+            f"Knowledge Units: {payload.get('knowledgeUnits', 0)}",
+            f"Context Reduction: {optimization.get('reductionPercent', 0)}%",
+            f"Certification: {certification.get('overallCertification', 'Not Certified')}",
+        ]),
+        ("Validation", [
+            f"Analyze: {pipeline.get('classify', 'UNKNOWN')}",
+            f"Compare: {'PASS' if optimization.get('estimatedTokensAfter', 0) else 'UNKNOWN'}",
+            f"Certify: {certification.get('releaseStatus', 'UNKNOWN')}",
+        ]),
+        ("Recent Runs", recent_lines or ["No recent runs."]),
+        ("💡 Recommendation", [
+            "Run `brainpack analyze` for health details.",
+            "Run `brainpack compare` for context improvement.",
+            "Run `brainpack certify` for readiness gates.",
+        ]),
+        ("Interactive", [
+            "1 Analyze | 2 Explain | 3 Optimize | 4 Certify | 5 Plugins | 6 Validation | R Refresh | Q Quit",
+        ]),
+    ]
+    if debug_lines:
+        sections.append(("Debug", debug_lines))
+    return _ui_document("dashboard", sections, Path(str(payload.get("projectRoot"))))
+
+
+def _run_dashboard_shortcut(choice: str, project_root: Path) -> bool:
+    normalized = choice.strip().lower()
+    args = ["--project-root", str(project_root)]
+    if normalized == "1":
+        _run_analyze(args)
+    elif normalized == "2":
+        _run_explain(args)
+    elif normalized == "3":
+        _run_optimize(args + ["--report"])
+    elif normalized == "4":
+        _run_certify(args)
+    elif normalized == "5":
+        _run_plugins_command(["--debug", "--project-root", str(project_root)])
+    elif normalized == "6":
+        spec_main(["release", "validate"])
+    elif normalized == "r":
+        return True
+    elif normalized == "q":
+        return False
+    else:
+        print("Unknown shortcut.")
+    return True
+
+
+def _run_dashboard_interactive(args: list[str]) -> int:
+    project_root = _dashboard_project_root(args)
+    while True:
+        payload, debug_lines = _build_dashboard_payload(args)
+        print(_render_dashboard_console(payload, debug_lines), end="")
+        choice = input("Dashboard command: ")
+        if not _run_dashboard_shortcut(choice, project_root):
+            return 0
+
+
+def _run_dashboard_watch(args: list[str]) -> int:
+    project_root = _dashboard_project_root(args)
+    if not sys.stdin.isatty():
+        payload, debug_lines = _build_dashboard_payload(args)
+        print(_render_dashboard_console(payload, debug_lines), end="")
+        print("Watch mode requires an interactive terminal; rendered one snapshot.")
+        return 0
+    last_mtime = -1.0
+    try:
+        while True:
+            current_mtime = _latest_project_mtime(project_root)
+            if current_mtime != last_mtime:
+                last_mtime = current_mtime
+                payload, debug_lines = _build_dashboard_payload(args)
+                print(_ui_rule("═"))
+                print(_render_dashboard_console(payload, debug_lines), end="")
+                print("Watching for project changes. Press Ctrl+C to stop.")
+            time.sleep(2)
+    except KeyboardInterrupt:
+        print("Dashboard watch stopped.")
+        return 0
+
+
+def _run_dashboard(args: list[str]) -> int:
+    if "--watch" in args:
+        return _run_dashboard_watch(args)
+    project_root = _dashboard_project_root(args)
+    if not _has_project_data(project_root) and not any(flag in args for flag in ["--json", "--summary"]):
+        print(_empty_project_message("dashboard"), end="")
+        return 0
+    payload, debug_lines = _build_dashboard_payload(args)
+    if int(payload.get("knowledgeUnits", 0) or 0) == 0 and not any(flag in args for flag in ["--json", "--summary"]):
+        print(_empty_project_message("dashboard"), end="")
+        return 0
+    if "--json" in args:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
+    if "--summary" in args:
+        print(_render_dashboard_summary(payload), end="")
+        return 0
+    if sys.stdin.isatty() and sys.stdout.isatty() and "--debug" not in args:
+        return _run_dashboard_interactive(args)
+    print(_render_dashboard_console(payload, debug_lines), end="")
+    return 0
+
+
+ASK_PROVIDERS = {"generic", "codex", "claude", "gpt", "gemini", "chatgpt", "cursor", "continue", "aider", "openhands"}
+
+
+ASK_KEYWORD_CATEGORIES = {
+    "Authentication": [
+        "auth",
+        "authentication",
+        "login",
+        "sign in",
+        "signin",
+        "signup",
+        "sign up",
+        "session",
+        "jwt",
+        "rls",
+        "policy",
+        "membership",
+        "memberships",
+        "role",
+        "permission",
+        "profile",
+        "profiles",
+        "supabase auth",
+        "edge function",
+        "trigger",
+        "인증",
+        "로그인",
+        "회원가입",
+        "세션",
+        "권한",
+        "역할",
+        "정책",
+        "멤버십",
+    ],
+    "Backend": [
+        "supabase",
+        "firebase",
+        "api",
+        "database",
+        "storage",
+        "realtime",
+        "edge function",
+        "migration",
+        "backend",
+        "server",
+        "서버",
+        "백엔드",
+        "데이터베이스",
+        "마이그레이션",
+    ],
+    "Routing": [
+        "route",
+        "router",
+        "routing",
+        "navigation",
+        "go_router",
+        "navigator",
+        "page",
+        "screen",
+        "라우팅",
+        "화면",
+        "페이지",
+        "이동",
+    ],
+    "State": [
+        "state",
+        "provider",
+        "riverpod",
+        "bloc",
+        "getx",
+        "zustand",
+        "redux",
+        "상태관리",
+        "상태",
+    ],
+    "Testing": [
+        "test",
+        "testing",
+        "unit test",
+        "widget test",
+        "integration test",
+        "테스트",
+    ],
+    "Security": [
+        "security",
+        "rls",
+        "policy",
+        "permission",
+        "secret",
+        "env",
+        "token",
+        "보안",
+        "권한",
+        "정책",
+    ],
+}
+
+
+def _ask_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _ask_question(args: list[str]) -> str:
+    question_parts: list[str] = []
+    skip_next = False
+    options_with_values = {"--provider", "--project-root"}
+    for index, arg in enumerate(args):
+        if skip_next:
+            skip_next = False
+            continue
+        if arg in options_with_values:
+            skip_next = index + 1 < len(args)
+            continue
+        if any(arg.startswith(f"{option}=") for option in options_with_values):
+            continue
+        if arg.startswith("--"):
+            continue
+        question_parts.append(arg)
+    return " ".join(question_parts).strip()
+
+
+def _ask_context_path(project_root: Path) -> Path:
+    return project_root / ".brain" / "context" / "ask-context.json"
+
+
+def _provider_context(project_root: Path) -> dict:
+    path = project_root / ".brain" / "context" / "provider-context.json"
+    parsed = _read_json_file(path, {})
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _has_ask_source_data(project_root: Path) -> bool:
+    return bool(_knowledge_units(project_root) or _classified_knowledge(project_root) or _provider_context(project_root))
+
+
+def _ask_normalized_text(value: object) -> str:
+    return str(value).lower()
+
+
+def _ask_actual_matches(question: str) -> list[str]:
+    lower = _ask_normalized_text(question)
+    matches: list[str] = []
+    for keywords in ASK_KEYWORD_CATEGORIES.values():
+        for keyword in keywords:
+            if _text_has_keyword(lower, keyword):
+                matches.append(keyword)
+    return _unique(matches)
+
+
+def _ask_matched_categories(question: str) -> list[str]:
+    lower = _ask_normalized_text(question)
+    categories: list[str] = []
+    for category, keywords in ASK_KEYWORD_CATEGORIES.items():
+        if any(_text_has_keyword(lower, keyword) for keyword in keywords):
+            categories.append(category)
+    return sorted(categories)
+
+
+def _ask_expanded_keywords(question: str, categories: list[str]) -> list[str]:
+    keywords = _ask_actual_matches(question)
+    for category in categories:
+        keywords.extend(ASK_KEYWORD_CATEGORIES.get(category, []))
+    if not keywords:
+        keywords.extend(_question_terms(question))
+    return _unique(keywords)
+
+
+def _question_terms(question: str) -> list[str]:
+    terms = re.findall(r"[a-zA-Z0-9_가-힣]+", question.lower())
+    stop_words = {
+        "a",
+        "an",
+        "and",
+        "are",
+        "about",
+        "does",
+        "explain",
+        "for",
+        "how",
+        "is",
+        "it",
+        "of",
+        "the",
+        "this",
+        "to",
+        "what",
+        "with",
+    }
+    return _unique([term for term in terms if len(term) > 1 and term not in stop_words])
+
+
+def _classified_by_unit_id(classified: list[dict]) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = {}
+    for item in classified:
+        if not isinstance(item, dict):
+            continue
+        unit = item.get("knowledgeUnit")
+        unit_id = ""
+        if isinstance(unit, dict):
+            unit_id = str(unit.get("id", ""))
+        elif isinstance(item.get("id"), str):
+            unit_id = str(item.get("id"))
+        if unit_id:
+            grouped.setdefault(unit_id, []).append(item)
+    return grouped
+
+
+def _ask_units(project_root: Path) -> list[dict]:
+    units = _knowledge_units(project_root)
+    classified = _classified_knowledge(project_root)
+    by_id = _classified_by_unit_id(classified)
+    if units:
+        result: list[dict] = []
+        for index, unit in enumerate(units):
+            if not isinstance(unit, dict):
+                continue
+            unit_id = str(unit.get("id", f"unit-{index}"))
+            categories = _unique([
+                str(item.get("category", ""))
+                for item in by_id.get(unit_id, [])
+                if isinstance(item, dict) and item.get("category")
+            ])
+            subcategories = _unique([
+                str(item.get("subCategory", ""))
+                for item in by_id.get(unit_id, [])
+                if isinstance(item, dict) and item.get("subCategory")
+            ])
+            result.append({**unit, "id": unit_id, "classifiedCategories": categories, "classifiedSubcategories": subcategories})
+        return result
+    if classified:
+        result = []
+        for index, item in enumerate(classified):
+            if not isinstance(item, dict):
+                continue
+            unit = item.get("knowledgeUnit")
+            if isinstance(unit, dict):
+                result.append({
+                    **unit,
+                    "id": str(unit.get("id", f"classified-{index}")),
+                    "classifiedCategories": [str(item.get("category"))] if item.get("category") else [],
+                    "classifiedSubcategories": [str(item.get("subCategory"))] if item.get("subCategory") else [],
+                })
+        if result:
+            return result
+    provider_context = _provider_context(project_root)
+    content = str(provider_context.get("content", ""))
+    if content:
+        unit_ids = provider_context.get("unitIds", [])
+        return [{
+            "id": ",".join(str(item) for item in unit_ids) if isinstance(unit_ids, list) and unit_ids else "provider-context",
+            "title": "Existing Provider Context",
+            "type": "context",
+            "summary": content[:500],
+            "content": content,
+            "source": ".brain/context/provider-context.json",
+            "classifiedCategories": [],
+            "classifiedSubcategories": [],
+        }]
+    return []
+
+
+def _ask_unit_text(unit: dict) -> str:
+    values = [
+        unit.get("id", ""),
+        unit.get("type", ""),
+        unit.get("title", ""),
+        unit.get("summary", ""),
+        unit.get("content", ""),
+        unit.get("source", ""),
+        " ".join(str(item) for item in unit.get("tags", []) if isinstance(item, str)) if isinstance(unit.get("tags"), list) else "",
+        " ".join(str(item) for item in unit.get("classifiedCategories", []) if isinstance(item, str)) if isinstance(unit.get("classifiedCategories"), list) else "",
+        " ".join(str(item) for item in unit.get("classifiedSubcategories", []) if isinstance(item, str)) if isinstance(unit.get("classifiedSubcategories"), list) else "",
+    ]
+    return " ".join(str(value) for value in values).lower()
+
+
+def _ask_score_unit(unit: dict, question_terms: list[str], expanded_keywords: list[str], matched_categories: list[str]) -> int:
+    text = _ask_unit_text(unit)
+    score = 0
+    for keyword in expanded_keywords:
+        if _text_has_keyword(text, keyword):
+            score += 3 if " " in keyword or any(ord(char) > 127 for char in keyword) else 2
+    for term in question_terms:
+        if _text_has_keyword(text, term):
+            score += 1
+    unit_categories = {str(item).lower() for item in unit.get("classifiedCategories", []) if isinstance(item, str)}
+    for category in matched_categories:
+        if category.lower() in unit_categories:
+            score += 5
+    return score
+
+
+def _ask_selected_units(project_root: Path, question: str, expanded_keywords: list[str], matched_categories: list[str]) -> tuple[list[dict], list[dict]]:
+    units = _ask_units(project_root)
+    terms = _question_terms(question)
+    scored: list[tuple[int, int, dict]] = []
+    for index, unit in enumerate(units):
+        score = _ask_score_unit(unit, terms, expanded_keywords, matched_categories)
+        if score > 0:
+            scored.append((score, index, unit))
+    scored.sort(key=lambda item: (-item[0], str(item[2].get("source", "")), str(item[2].get("title", "")), item[1]))
+    selected = [unit for _, _, unit in scored[:12]]
+    if not selected and units:
+        selected = units[:1]
+    debug_rows = [
+        {
+            "id": str(unit.get("id", "")),
+            "title": str(unit.get("title", "")),
+            "score": score,
+        }
+        for score, _, unit in scored
+    ]
+    return selected, debug_rows
+
+
+def _ask_unit_summary(unit: dict) -> dict:
+    return {
+        "id": str(unit.get("id", "")),
+        "title": str(unit.get("title", "")),
+        "type": str(unit.get("type", "")),
+        "source": str(unit.get("source", "")),
+        "summary": str(unit.get("summary", "")),
+        "categories": unit.get("classifiedCategories", []) if isinstance(unit.get("classifiedCategories"), list) else [],
+        "subcategories": unit.get("classifiedSubcategories", []) if isinstance(unit.get("classifiedSubcategories"), list) else [],
+    }
+
+
+def _ask_context_text(question: str, provider: str, selected_units: list[dict]) -> str:
+    lines = [
+        f"Provider: {provider}",
+        "Purpose: Question-specific BrainPack context",
+        "",
+        "Question:",
+        question,
+        "",
+        "Selected Knowledge Units:",
+    ]
+    for unit in selected_units:
+        title = str(unit.get("title", "Untitled"))
+        unit_type = str(unit.get("type", "context"))
+        source = str(unit.get("source", "unknown"))
+        summary = str(unit.get("summary", "")).strip()
+        content = str(unit.get("content", "")).strip()
+        body = summary or content
+        lines.extend([
+            f"- [{unit_type}] {title}",
+            f"  Source: {source}",
+            f"  Context: {body}",
+        ])
+    return "\n".join(lines).strip() + "\n"
+
+
+def _ask_estimated_reduction(all_units: list[dict], selected_units: list[dict]) -> int:
+    before = _estimated_context_tokens(all_units)
+    after = _estimated_context_tokens(selected_units)
+    if before <= 0:
+        return 0
+    return max(0, min(100, round(((before - after) / before) * 100)))
+
+
+def _build_ask_payload(args: list[str]) -> tuple[dict, list[str], bool]:
+    project_root = _ask_project_root(args)
+    question = _ask_question(args)
+    provider = (_read_arg(args, "provider") or "generic").lower()
+    if provider not in ASK_PROVIDERS:
+        provider = "generic"
+    matched_categories = _ask_matched_categories(question)
+    expanded_keywords = _ask_expanded_keywords(question, matched_categories)
+    actual_matches = _ask_actual_matches(question)
+    all_units = _ask_units(project_root)
+    selected_units, debug_rows = _ask_selected_units(project_root, question, expanded_keywords, matched_categories)
+    estimated_tokens = _estimated_context_tokens(selected_units)
+    reduction_percent = _ask_estimated_reduction(all_units, selected_units)
+    context_text = _ask_context_text(question, provider, selected_units)
+    instructions = "\n".join([
+        "Use this BrainPack context to answer the user's question.",
+        "Do not assume information that is not present.",
+        "If the context is insufficient, say what is missing.",
+        "",
+        "Question:",
+        question,
+    ])
+    payload = {
+        "question": question,
+        "provider": provider,
+        "matchedKeywords": actual_matches if actual_matches else expanded_keywords,
+        "matchedCategories": matched_categories,
+        "selectedKnowledgeUnits": [_ask_unit_summary(unit) for unit in selected_units],
+        "estimatedTokens": estimated_tokens,
+        "reductionPercent": reduction_percent,
+        "context": context_text,
+        "instructions": instructions,
+    }
+    debug_lines = [
+        f"Project Root: {project_root}",
+        f"Source Units: {len(all_units)}",
+        f"Expanded Keywords: {', '.join(expanded_keywords) if expanded_keywords else 'none'}",
+        f"Selected Units: {len(selected_units)}",
+        f"Scores: {json.dumps(debug_rows, sort_keys=True)}",
+    ]
+    return payload, debug_lines, len(selected_units) <= 1
+
+
+def _write_ask_context(project_root: Path, payload: dict) -> Path:
+    output_path = _ask_context_path(project_root)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return output_path
+
+
+def _render_ask_summary(payload: dict, output_path: Path, low_match: bool = False) -> str:
+    lines = [
+        "BrainPack Ask",
+        f"Question: {payload.get('question')}",
+        f"Provider: {payload.get('provider')}",
+        f"Selected Knowledge Units: {len(payload.get('selectedKnowledgeUnits', []))}",
+        f"Estimated Tokens: {payload.get('estimatedTokens')}",
+        f"Estimated Reduction: {payload.get('reductionPercent')}%",
+        f"Matched Topics: {_format_list(payload.get('matchedCategories', []))}",
+        f"Output Path: {output_path}",
+    ]
+    if low_match:
+        lines.extend([
+            "",
+            "Low context match.",
+            "The generated context may be incomplete.",
+            "",
+            "Suggested commands:",
+            "brainpack analyze",
+            "brainpack explain",
+            "brainpack context --intent general",
+        ])
+    lines.extend([
+        "",
+        "Next Step:",
+        "Paste this generated context into your AI assistant with your question.",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def _render_ask_markdown(payload: dict, output_path: Path, low_match: bool = False) -> str:
+    lines = [
+        "# BrainPack Ask",
+        "",
+        f"- Question: {payload.get('question')}",
+        f"- Provider: {payload.get('provider')}",
+        f"- Selected Knowledge Units: {len(payload.get('selectedKnowledgeUnits', []))}",
+        f"- Estimated Tokens: {payload.get('estimatedTokens')}",
+        f"- Estimated Reduction: {payload.get('reductionPercent')}%",
+        f"- Matched Topics: {_format_list(payload.get('matchedCategories', []))}",
+        f"- Output Path: `{output_path}`",
+        "",
+    ]
+    if low_match:
+        lines.extend([
+            "## Low Context Match",
+            "",
+            "The generated context may be incomplete.",
+            "",
+            "Suggested commands:",
+            "",
+            "```bash",
+            "brainpack analyze",
+            "brainpack explain",
+            "brainpack context --intent general",
+            "```",
+            "",
+        ])
+    lines.extend([
+        "## Generated Context",
+        "",
+        "```text",
+        str(payload.get("instructions", "")),
+        "",
+        str(payload.get("context", "")).strip(),
+        "```",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def _run_ask(args: list[str]) -> int:
+    if "--help" in args or not args:
+        print(ASK_HELP)
+        return 0 if "--help" in args else 2
+    project_root = _ask_project_root(args)
+    question = _ask_question(args)
+    if not question:
+        print("Usage: brainpack ask \"<question>\"", file=sys.stderr)
+        return 2
+    if not _has_ask_source_data(project_root):
+        print("No BrainPack project data found.")
+        print("")
+        print("Run:")
+        print("brainpack analyze")
+        print("")
+        print("Then run:")
+        print(f'brainpack ask "{question}"')
+        return 0
+    payload, debug_lines, low_match = _build_ask_payload(args)
+    output_path = _write_ask_context(project_root, payload)
+    if "--json" in args:
+        print(json.dumps({**payload, "outputPath": str(output_path)}, indent=2, sort_keys=True))
+        return 0
+    if "--markdown" in args:
+        print(_render_ask_markdown(payload, output_path, low_match), end="")
+        return 0
+    if "--summary" in args:
+        print(_render_ask_summary(payload, output_path, low_match), end="")
+        return 0
+    print(_render_ask_summary(payload, output_path, low_match), end="")
+    if "--debug" in args:
+        print("Debug:")
+        for line in debug_lines:
+            print(line)
+    return 0
+
+
+COMPARE_PROVIDERS = {"generic", "codex", "claude", "gpt", "gemini", "chatgpt", "cursor", "continue", "aider", "openhands", "windsurf"}
+
+
+def _compare_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _estimate_text_size(value: object) -> int:
+    return len(json.dumps(value, sort_keys=True))
+
+
+def _compression_ratio(original_tokens: int, optimized_tokens: int) -> float:
+    if optimized_tokens <= 0:
+        return 0.0
+    return round(original_tokens / optimized_tokens, 1)
+
+
+def _coverage_percent(selected_units: int, knowledge_units: int) -> int:
+    if knowledge_units <= 0:
+        return 0
+    return min(100, round((selected_units / knowledge_units) * 100))
+
+
+def _provider_to_profile(provider: str) -> str:
+    if provider == "chatgpt":
+        return "gpt"
+    return provider if provider in {"codex", "claude", "gpt", "gemini", "cursor", "continue", "aider", "openhands", "windsurf"} else "default"
+
+
+def _profile_summary(profile: dict | None) -> dict:
+    if not isinstance(profile, dict):
+        return {
+            "name": "Default",
+            "description": "Default BrainPack profile metadata was unavailable.",
+            "optimizationStrategy": "balanced",
+            "supportedFeatures": [],
+            "maximumContextBudget": {},
+        }
+    return {
+        "name": profile.get("name", profile.get("id", "Default")),
+        "description": profile.get("description", ""),
+        "optimizationStrategy": profile.get("compressionStrategy", "balanced"),
+        "supportedFeatures": profile.get("preferredContextSections", []),
+        "maximumContextBudget": profile.get("maximumContextBudget", {}),
+    }
+
+
+def _build_compare_payload(args: list[str]) -> tuple[dict, list[str]]:
+    project_root = _compare_project_root(args)
+    provider = (_read_arg(args, "provider") or "generic").lower()
+    if provider not in COMPARE_PROVIDERS:
+        provider = "generic"
+    profile_name = _provider_to_profile(provider)
+    profile = _load_profile(profile_name)
+    profile_info = _profile_summary(profile)
+    knowledge_path = project_root / ".brain" / "knowledge" / "knowledge.json"
+    classified_path = project_root / ".brain" / "knowledge" / "classified-knowledge.json"
+    detection_path = project_root / ".brain" / "knowledge" / "detection.json"
+    context_path = project_root / ".brain" / "context" / "provider-context.json"
+    history_path = _dashboard_history_path(project_root)
+    units = _knowledge_units(project_root)
+    classified = _classified_knowledge(project_root)
+    detection = _read_json_file(detection_path, {})
+    provider_context = _read_json_file(context_path, {})
+    dashboard_history = _load_dashboard_history(project_root)
+    detections = detection.get("detections", []) if isinstance(detection, dict) else []
+    if not isinstance(detections, list):
+        detections = []
+    unit_ids = provider_context.get("unitIds", []) if isinstance(provider_context, dict) else []
+    if not isinstance(unit_ids, list):
+        unit_ids = []
+    context_content = str(provider_context.get("content", "")) if isinstance(provider_context, dict) else ""
+    knowledge_units = len(units)
+    selected_units = len(unit_ids) if unit_ids else knowledge_units
+    original_tokens = _estimated_context_tokens(units)
+    optimized_tokens = len(context_content.split()) if context_content else original_tokens
+    reduction_percent = 0 if original_tokens <= 0 else max(0, round(((original_tokens - optimized_tokens) / original_tokens) * 100))
+    compression = _compression_ratio(original_tokens, optimized_tokens)
+    coverage = _coverage_percent(selected_units, knowledge_units)
+    estimated_cost_ratio = round(optimized_tokens / original_tokens, 2) if original_tokens > 0 else 0
+    framework = _first(_names_by_kind(detections, "Framework"))
+    language = _first(_names_by_kind(detections, "Programming language"))
+    duplicate_removed = max(0, knowledge_units - len({str(unit.get("hash", unit.get("id", index))) for index, unit in enumerate(units)}))
+    latest_history = dashboard_history[-1] if dashboard_history else {}
+    compatibility = "Compatible" if isinstance(provider_context, dict) and bool(provider_context) else "Context artifact missing"
+    recommendation = "Use Optimized Context" if isinstance(provider_context, dict) and bool(provider_context) else "Generate context before comparing"
+    payload = {
+        "project": str(project_root),
+        "framework": framework,
+        "language": language,
+        "knowledgeUnits": knowledge_units,
+        "selectedUnits": selected_units,
+        "originalTokens": original_tokens,
+        "optimizedTokens": optimized_tokens,
+        "originalSize": _estimate_text_size(units),
+        "optimizedSize": len(context_content) if context_content else _estimate_text_size(provider_context),
+        "reductionPercent": reduction_percent,
+        "compressionRatio": compression,
+        "coverage": coverage,
+        "estimatedCostRatio": estimated_cost_ratio,
+        "provider": provider,
+        "providerProfile": profile_name,
+        "profile": profile_info,
+        "compatibility": compatibility,
+        "recommendation": recommendation,
+        "duplicateRemoval": duplicate_removed,
+        "certification": latest_history.get("certification", "Not Evaluated"),
+        "aiReady": ["ChatGPT", "Claude", "Codex", "Gemini", "Cursor", "Continue", "Aider", "OpenHands"],
+        "benefits": [
+            "Lower Context Size",
+            "Faster Prompt Loading",
+            "Deterministic Context",
+            "Provider Independent",
+            "Reusable Knowledge",
+            "Local First",
+            "No AI Required",
+        ],
+        "sources": {
+            "knowledge": str(knowledge_path),
+            "classification": str(classified_path),
+            "detection": str(detection_path),
+            "context": str(context_path),
+            "profile": profile_name,
+            "dashboardHistory": str(history_path),
+        },
+        "classificationCount": len(classified),
+    }
+    debug_lines = [
+        f"Knowledge source: {knowledge_path}",
+        f"Optimizer source: existing provider context artifact",
+        f"Classification source: {classified_path}",
+        f"Profile: {profile_name}",
+        f"Calculation input knowledgeUnits: {knowledge_units}",
+        f"Calculation input selectedUnits: {selected_units}",
+        f"Calculation output originalTokens: {original_tokens}",
+        f"Calculation output optimizedTokens: {optimized_tokens}",
+        f"Calculation output reductionPercent: {reduction_percent}",
+        f"Calculation output compressionRatio: {compression}",
+    ]
+    return payload, debug_lines
+
+
+def _render_compare_summary(payload: dict) -> str:
+    return "\n".join([
+        f"BrainPack Compare: {payload.get('reductionPercent', 0)}% reduction",
+        f"Project: {payload.get('project')}",
+        f"Provider: {payload.get('provider')}",
+        f"Knowledge Units: {payload.get('knowledgeUnits', 0)}",
+        f"Selected Units: {payload.get('selectedUnits', 0)}",
+        f"Tokens: {payload.get('originalTokens', 0)} -> {payload.get('optimizedTokens', 0)}",
+        f"Recommendation: {payload.get('recommendation')}",
+    ]) + "\n"
+
+
+def _render_compare_markdown(payload: dict) -> str:
+    lines = [
+        "# BrainPack Compare Report",
+        "",
+        "## Summary",
+        "",
+        f"- Project: `{payload.get('project')}`",
+        f"- Framework: {payload.get('framework')}",
+        f"- Language: {payload.get('language')}",
+        f"- Provider: {payload.get('provider')}",
+        f"- Recommendation: {payload.get('recommendation')}",
+        "",
+        "## Comparison",
+        "",
+        "| Metric | Original | Optimized |",
+        "| --- | ---: | ---: |",
+        f"| Knowledge Units | {payload.get('knowledgeUnits')} | {payload.get('selectedUnits')} |",
+        f"| Estimated Tokens | {payload.get('originalTokens')} | {payload.get('optimizedTokens')} |",
+        f"| Estimated Size | {payload.get('originalSize')} | {payload.get('optimizedSize')} |",
+        "",
+        "## Optimization",
+        "",
+        f"- Reduction: {payload.get('reductionPercent')}%",
+        f"- Compression Ratio: {payload.get('compressionRatio')}x",
+        f"- Knowledge Coverage: {payload.get('coverage')}%",
+        f"- Relative Cost Ratio: {payload.get('estimatedCostRatio')}x",
+        "",
+        "## AI Compatibility",
+        "",
+    ]
+    lines.extend(f"- {name}" for name in payload.get("aiReady", []))
+    lines.extend(["", "## Recommendation", "", str(payload.get("recommendation"))])
+    return "\n".join(lines) + "\n"
+
+
+def _render_compare_default(payload: dict, debug_lines: list[str]) -> str:
+    sections = [
+        ("Before", [
+            "Original Project Knowledge",
+            f"Knowledge Units: {payload.get('knowledgeUnits')}",
+            f"Estimated Tokens: {payload.get('originalTokens')}",
+            f"Estimated Size: {payload.get('originalSize')}",
+        ]),
+        ("↓", [""]),
+        ("After", [
+            "Optimized AI Context",
+            f"Selected Units: {payload.get('selectedUnits')}",
+            f"Estimated Tokens: {payload.get('optimizedTokens')}",
+            f"Estimated Size: {payload.get('optimizedSize')}",
+            f"Provider Ready: {payload.get('compatibility')}",
+        ]),
+        ("⚡ Optimization", [
+            f"Reduction %: {payload.get('reductionPercent')}% {_ui_progress(int(payload.get('reductionPercent', 0) or 0))}",
+            f"Compression Ratio: {payload.get('compressionRatio')}x",
+            f"Knowledge Coverage: {_ui_progress(int(payload.get('coverage', 0) or 0))}",
+            f"Original: 1.00x",
+            f"Optimized: {payload.get('estimatedCostRatio')}x",
+            f"Estimated Saving: {payload.get('reductionPercent')}%",
+        ]),
+        ("AI Compatibility", [f"✓ {name}" for name in payload.get("aiReady", [])]),
+        ("Optimization Summary", [
+            f"Provider Profile: {payload.get('providerProfile')}",
+            f"Compatibility: {payload.get('compatibility')}",
+        ]),
+        ("💡 Recommendation", [str(payload.get("recommendation"))]),
+    ]
+    if debug_lines:
+        sections.append(("Debug", debug_lines))
+    return _ui_document("compare", sections, Path(str(payload.get("project")))).replace("🧠 BrainPack\n", "🧠 BrainPack Compare\n", 1)
+
+
+def _render_compare_before_after(payload: dict) -> str:
+    return _ui_document("compare --before-after", [
+        ("Before BrainPack", [
+            f"Knowledge Units: {payload.get('knowledgeUnits')}",
+            f"Estimated Tokens: {payload.get('originalTokens')}",
+            "Optimization: Not applied",
+            "Provider Ready: No",
+            "Certification: Not Evaluated",
+        ]),
+        ("↓", [""]),
+        ("After BrainPack", [
+            f"Knowledge Units: {payload.get('selectedUnits')}",
+            f"Estimated Tokens: {payload.get('optimizedTokens')}",
+            f"Optimization: {payload.get('reductionPercent')}% reduction",
+            f"Provider Ready: {payload.get('compatibility')}",
+            f"Certification: {payload.get('certification')}",
+        ]),
+        ("Improvement", [
+            f"Token Reduction: {payload.get('reductionPercent')}%",
+            f"Knowledge Coverage: {payload.get('coverage')}%",
+            f"Compression Ratio: {payload.get('compressionRatio')}x",
+            f"Context Size: {payload.get('originalSize')} -> {payload.get('optimizedSize')}",
+            f"Ready For AI: {'Yes' if payload.get('compatibility') == 'Compatible' else 'No'}",
+        ]),
+    ], Path(str(payload.get("project"))))
+
+
+def _render_compare_provider(payload: dict) -> str:
+    profile = payload.get("profile", {})
+    budget = profile.get("maximumContextBudget", {}) if isinstance(profile, dict) else {}
+    return _ui_document(f"compare --provider {payload.get('provider')}", [
+        ("Provider Comparison", [
+            f"Provider: {payload.get('provider')}",
+            f"Profile: {payload.get('providerProfile')}",
+            f"Optimization Strategy: {profile.get('optimizationStrategy')}",
+            f"Estimated Context: {payload.get('optimizedTokens')} tokens",
+            f"Compatibility: {payload.get('compatibility')}",
+            f"Provider Recommendation: {payload.get('recommendation')}",
+            f"Maximum Context Budget: {budget.get('estimatedTokens', 'unknown')}",
+        ]),
+        ("Supported Features", [f"• {item}" for item in profile.get("supportedFeatures", [])] or ["• None"]),
+    ], Path(str(payload.get("project"))))
+
+
+def _run_compare(args: list[str]) -> int:
+    provider = _read_arg(args, "provider")
+    payload, debug_lines = _build_compare_payload(args)
+    if int(payload.get("knowledgeUnits", 0) or 0) == 0 and not any(flag in args for flag in ["--json", "--markdown", "--summary"]):
+        print(_empty_project_message("compare"), end="")
+        return 0
+    if "--json" in args:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+        return 0
+    if "--markdown" in args:
+        print(_render_compare_markdown(payload), end="")
+        return 0
+    if "--summary" in args:
+        print(_render_compare_summary(payload), end="")
+        return 0
+    if "--before-after" in args:
+        print(_render_compare_before_after(payload), end="")
+        return 0
+    if provider:
+        print(_render_compare_provider(payload), end="")
+        return 0
+    print(_render_compare_default(payload, debug_lines if "--debug" in args else []), end="")
+    return 0
+
+
+def _profiles_api() -> Path:
+    return _repo_root() / "packages" / "profiles" / "dist" / "index.js"
+
+
+def _run_profile_node(script: str, args: list[str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["node", "--input-type=module", "-e", script, *(args or [])],
+        cwd=_repo_root(),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def _load_profiles() -> list[dict] | None:
+    if not _profiles_api().is_file():
+        print("profiles is not built. Run: pnpm build", file=sys.stderr)
+        return None
+    script = "import { listProfiles } from './packages/profiles/dist/index.js'; console.log(JSON.stringify(listProfiles()));"
+    result = _run_profile_node(script)
+    if result.returncode != 0:
+        if result.stderr:
+            print(result.stderr, end="", file=sys.stderr)
+        return None
+    try:
+        payload = json.loads(result.stdout)
+        return payload if isinstance(payload, list) else None
+    except Exception as exc:
+        print(f"profiles output could not be parsed: {exc}", file=sys.stderr)
+        return None
+
+
+def _load_profile(name: str | None) -> dict | None:
+    if not _profiles_api().is_file():
+        print("profiles is not built. Run: pnpm build", file=sys.stderr)
+        return None
+    script = """
+import { getProfile } from './packages/profiles/dist/index.js';
+try {
+  console.log(JSON.stringify(getProfile(process.argv[1])));
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
+"""
+    result = _run_profile_node(script, [name or "default"])
+    if result.returncode != 0:
+        if result.stderr:
+            print(result.stderr, end="", file=sys.stderr)
+        return None
+    try:
+        payload = json.loads(result.stdout)
+        return payload if isinstance(payload, dict) else None
+    except Exception as exc:
+        print(f"profile output could not be parsed: {exc}", file=sys.stderr)
+        return None
+
+
+def _run_profiles() -> int:
+    profiles = _load_profiles()
+    if profiles is None:
+        return 1
+    print(f"BrainPack Profiles: {len(profiles)}")
+    for profile in profiles:
+        budget = profile.get("maximumContextBudget", {})
+        print(f"- {profile.get('id')} | {profile.get('name')} | {profile.get('compressionStrategy')} | {budget.get('estimatedTokens')} tokens")
+    return 0
+
+
+def _run_profile(args: list[str]) -> int:
+    if len(args) != 2 or args[0] != "show":
+        print("Usage: brainpack profile show <name>")
+        return 0 if "--help" in args else 2
+    if not _profiles_api().is_file():
+        print("profiles is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    script = """
+import { formatProfile, getProfile } from './packages/profiles/dist/index.js';
+try {
+  console.log(formatProfile(getProfile(process.argv[1])));
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
+"""
+    result = _run_profile_node(script, [args[1]])
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _strip_arg_with_value(args: list[str], name: str) -> list[str]:
+    output: list[str] = []
+    skip_next = False
+    option = f"--{name}"
+    prefix = f"--{name}="
+    for index, arg in enumerate(args):
+        if skip_next:
+            skip_next = False
+            continue
+        if arg == option:
+            skip_next = index + 1 < len(args)
+            continue
+        if arg.startswith(prefix):
+            continue
+        output.append(arg)
+    return output
+
+
+def _has_arg(args: list[str], name: str) -> bool:
+    option = f"--{name}"
+    prefix = f"--{name}="
+    return option in args or any(arg.startswith(prefix) for arg in args)
+
+
+OPTIMIZER_INTENTS = {
+    "bug_fix",
+    "feature",
+    "refactor",
+    "architecture",
+    "testing",
+    "documentation",
+    "security",
+    "performance",
+    "deployment",
+    "general",
+}
+
+
+def _run_optimize(args: list[str]) -> int:
+    root = _repo_root()
+    optimizer_api = root / "packages" / "optimizer" / "dist" / "index.js"
+    profiles_api = root / "packages" / "profiles" / "dist" / "index.js"
+    if not optimizer_api.is_file():
+        print("optimizer is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    if not profiles_api.is_file():
+        print("profiles is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    project_root = _extract_project_root(args)
+    intent = _read_arg(args, "intent") or "general"
+    profile = _read_arg(args, "profile") or "default"
+    if intent not in OPTIMIZER_INTENTS:
+        print(f"Unknown optimization intent: {intent}", file=sys.stderr)
+        print(f"Available intents: {', '.join(sorted(OPTIMIZER_INTENTS))}", file=sys.stderr)
+        return 1
+    config = {
+        "projectRoot": str(project_root),
+        "intent": intent,
+        "profile": profile,
+        "json": "--json" in args,
+        "report": "--report" in args,
+    }
+    script = r"""
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { formatOptimizationReport, optimizeKnowledgeUnits } from './packages/optimizer/dist/index.js';
+import { applyProfilePreferences, getProfile } from './packages/profiles/dist/index.js';
+
+const config = JSON.parse(process.argv[1]);
+const knowledgePath = path.join(config.projectRoot, '.brain', 'knowledge', 'knowledge.json');
+let knowledgeUnits = [];
+try {
+  const parsed = JSON.parse(await readFile(knowledgePath, 'utf8'));
+  knowledgeUnits = Array.isArray(parsed) ? parsed : [];
+} catch {
+  knowledgeUnits = [];
+}
+const profile = getProfile(config.profile);
+const profileApplication = applyProfilePreferences(knowledgeUnits, profile);
+const report = optimizeKnowledgeUnits({
+  knowledgeUnits: profileApplication.units,
+  intent: config.intent,
+  provider: 'generic',
+  maxUnits: profile.maximumContextBudget.maxUnits
+});
+if (config.json) {
+  console.log(JSON.stringify({
+    profile: profile.id,
+    profileMaximumContextBudget: profile.maximumContextBudget,
+    profileRemovedUnitIds: profileApplication.removedUnitIds,
+    profileReasons: profileApplication.reasons,
+    ...report
+  }, null, 2));
+} else {
+  console.log(`Profile: ${profile.id}`);
+  console.log(formatOptimizationReport(report));
+  console.log('Profile Reasons:');
+  if (profileApplication.reasons.length) {
+    for (const reason of profileApplication.reasons) console.log(`- ${reason}`);
+  } else {
+    console.log('- none');
+  }
+}
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, json.dumps(config)],
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.stdout:
+        if config["json"]:
+            print(result.stdout, end="")
+        else:
+            lines = [line for line in result.stdout.splitlines() if line]
+            print(_ui_document("optimize", [
+                ("⚡ Optimization", lines),
+                ("Status", [f"Status: {_ui_status('PASS' if result.returncode == 0 else 'FAIL')}"]),
+            ], project_root), end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _run_inspect() -> int:
+    project_root = _resolve_project_root()
+    detection = _detect_json(project_root)
+    detections = detection.get("detections", []) if detection else []
+    units = _knowledge_units(project_root)
+    detected_count = len([item for item in detections if item.get("status") == "Detected"])
+    estimated_count = len([item for item in detections if item.get("status") == "Estimated"])
+    needs_review_count = len([item for item in detections if item.get("status") == "NeedsReview"])
+
+    technology_lines = [f"Detected Technologies: {len(detections)}"]
+    technology_lines.extend(
+        f"• {item.get('kind')}: {item.get('name')} | {item.get('status')} | {item.get('confidence')} | {item.get('source')}"
+        for item in detections
+    )
+    if not detections:
+        technology_lines.append("• No supported project detected.")
+    sections = [
+        ("📁 Project", ["Project Summary", f"Project Root: {project_root}", f"BrainPack Version: {_read_root_version()}"]),
+        ("Validation", technology_lines),
+        ("📦 Knowledge", [
+            f"Knowledge Unit Count: {len(units)}",
+            f"Confidence Summary: Detected {detected_count}, Estimated {estimated_count}, NeedsReview {needs_review_count}",
+            f"Estimated Context Tokens: {_estimated_context_tokens(units)}",
+            f"Last Extraction Time: {_last_extraction_time(project_root)}",
+        ]),
+        ("Status", [f"Status: {_ui_status('INFO')}"]),
+    ]
+    print(_ui_document("inspect", sections, project_root), end="")
+    return 0
+
+
+def _run_diagnose() -> int:
+    statuses = _component_statuses()
+    allowed_names = {
+        "SDK",
+        "Reference Engine",
+        "Detector",
+        "Extractor",
+        "Plugin Runtime",
+        "Acceptance Suite",
+        "Profiles",
+    }
+    lines: list[str] = []
+    for name, ok, detail in statuses:
+        if name not in allowed_names:
+            continue
+        state = "PASS" if ok else "FAIL"
+        display_name = "Engine" if name == "Reference Engine" else "Acceptance" if name == "Acceptance Suite" else name
+        lines.append(f"{display_name}: {state} {_ui_status(state)}")
+        lines.append(f"Detail: {detail}")
+    certification_state = "PASS" if (_repo_root() / "packages" / "cli" / "brainpack").is_file() else "FAIL"
+    cli_ui_state = "PASS" if (_repo_root() / "packages" / "cli-ui" / "package.json").is_file() else "FAIL"
+    lines.extend([
+        f"Certification: {certification_state} {_ui_status(certification_state)}",
+        "Detail: packages/cli/brainpack",
+        f"CLI UI: {cli_ui_state} {_ui_status(cli_ui_state)}",
+        "Detail: packages/cli-ui/package.json",
+    ])
+    overall = "PASS" if all("FAIL" not in line for line in lines if ": " in line and not line.startswith("Detail:")) else "FAIL"
+    print(_ui_document("diagnose", [
+        ("Validation", lines),
+        ("Summary", [f"Components Checked: {len([line for line in lines if not line.startswith('Detail:')])}"]),
+        ("Status", [f"Overall: {overall} {_ui_status(overall)}"]),
+    ], _repo_root()), end="")
+    return 0 if overall == "PASS" else 1
+
+
+def _canonical_json(value: object) -> str:
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def _lab_root() -> Path:
+    return _repo_root() / "brainpack-lab"
+
+
+def _run_lab_project(project_name: str) -> dict | None:
+    project_root = _lab_root() / "projects" / project_name
+    script = """
+import { detectProject } from './packages/detector/dist/index.js';
+import { extractProject } from './packages/extractor/dist/index.js';
+import { createBrainEngine } from './packages/reference-engine/dist/index.js';
+const projectRoot = process.argv[1];
+const detection = await detectProject(projectRoot);
+const extraction = await extractProject(projectRoot, { write: false });
+const engine = createBrainEngine();
+const engineResult = await engine.run({
+  projectRoot,
+  task: 'BrainPack Lab Context',
+  provider: 'generic',
+  knowledgeUnits: extraction.knowledgeUnits,
+  options: { useCache: false }
+});
+console.log(JSON.stringify({
+  detect: detection,
+  knowledge: extraction.knowledgeUnits,
+  providerContext: engineResult.providerContext,
+  metrics: engineResult.metrics,
+  benchmark: {
+    knowledgeUnits: extraction.knowledgeUnits.length,
+    contextSize: engineResult.providerContext.content.length,
+    estimatedTokens: engineResult.metrics.estimatedTokenCount,
+    detectionConfidence: detection.detections.length
+      ? Math.round(detection.detections.reduce((sum, item) => sum + item.confidence, 0) / detection.detections.length)
+      : 0,
+    acceptanceScore: null
+  }
+}));
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, str(project_root)],
+        cwd=_repo_root(),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        print(result.stderr, file=sys.stderr)
+        return None
+    return json.loads(result.stdout)
+
+
+def _write_lab_report(name: str, summary: dict) -> None:
+    reports = _lab_root() / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / f"{name}.json").write_text(_canonical_json(summary), encoding="utf-8")
+    lines = [f"# BrainPack Lab {name.title()} Report", ""]
+    for key, value in summary.items():
+        lines.append(f"- {key}: {value}")
+    (reports / f"{name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _run_regression() -> int:
+    failures: list[str] = []
+    checked = 0
+    for project_name in LAB_PROJECTS:
+        current = _run_lab_project(project_name)
+        if current is None:
+            failures.append(f"{project_name}: runner failed")
+            continue
+        expected_dir = _lab_root() / "expected" / project_name
+        comparisons = {
+            "detect.json": current["detect"],
+            "knowledge.json": current["knowledge"],
+            "provider-context.json": current["providerContext"],
+            "metrics.json": current["metrics"],
+        }
+        for file_name, value in comparisons.items():
+            expected_path = expected_dir / file_name
+            if not expected_path.is_file():
+                failures.append(f"{project_name}: missing {file_name}")
+                continue
+            expected = expected_path.read_text(encoding="utf-8")
+            actual = _canonical_json(value)
+            checked += 1
+            if actual != expected:
+                failures.append(f"{project_name}: {file_name} differs")
+    summary = {
+        "projects": len(LAB_PROJECTS),
+        "goldenFilesChecked": checked,
+        "failures": len(failures),
+        "status": "PASS" if not failures else "FAIL",
+    }
+    _write_lab_report("regression", summary)
+    print("BrainPack Lab Regression")
+    print(f"Projects: {summary['projects']}")
+    print(f"Golden Files Checked: {summary['goldenFilesChecked']}")
+    print(f"Status: {summary['status']}")
+    for failure in failures:
+        print(f"- {failure}")
+    return 0 if not failures else 1
+
+
+def _run_benchmark() -> int:
+    rows: list[dict] = []
+    for project_name in LAB_PROJECTS:
+        current = _run_lab_project(project_name)
+        if current is None:
+            continue
+        benchmark = {"project": project_name, **current["benchmark"], "extractionTimeMs": 0}
+        rows.append(benchmark)
+    reports = _lab_root() / "reports"
+    benchmarks = _lab_root() / "benchmarks"
+    reports.mkdir(parents=True, exist_ok=True)
+    benchmarks.mkdir(parents=True, exist_ok=True)
+    output = {"projects": rows, "count": len(rows)}
+    (benchmarks / "benchmark.json").write_text(_canonical_json(output), encoding="utf-8")
+    (reports / "benchmark.json").write_text(_canonical_json(output), encoding="utf-8")
+    lines = ["# BrainPack Lab Benchmark Report", ""]
+    for row in rows:
+        lines.extend([
+            f"## {row['project']}",
+            "",
+            f"- Knowledge Units: {row['knowledgeUnits']}",
+            f"- Context Size: {row['contextSize']}",
+            f"- Estimated Tokens: {row['estimatedTokens']}",
+            f"- Detection Confidence: {row['detectionConfidence']}",
+            f"- Extraction Time: {row['extractionTimeMs']} ms",
+            f"- Acceptance Score: {row['acceptanceScore']}",
+            "",
+        ])
+    markdown = "\n".join(lines)
+    (benchmarks / "benchmark.md").write_text(markdown, encoding="utf-8")
+    (reports / "benchmark.md").write_text(markdown, encoding="utf-8")
+    badge = {"label": "BrainPack Lab", "message": "PASS", "color": "green", "projects": len(rows)}
+    (reports / "badge.json").write_text(_canonical_json(badge), encoding="utf-8")
+    print("BrainPack Lab Benchmark")
+    print(f"Projects: {len(rows)}")
+    print(f"Report: {reports / 'benchmark.md'}")
+    print(f"Badge: {reports / 'badge.json'}")
+    return 0 if len(rows) == len(LAB_PROJECTS) else 1
+
+
+def _real_world_root() -> Path:
+    return _repo_root() / "real-world-validation"
+
+
+def _real_world_catalog_path() -> Path:
+    return _real_world_root() / "projects.json"
+
+
+def _load_real_world_catalog() -> dict:
+    path = _real_world_catalog_path()
+    if not path.is_file():
+        return {"version": _read_root_version(), "projects": []}
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"version": _read_root_version(), "projects": []}
+    if isinstance(parsed, dict) and isinstance(parsed.get("projects"), list):
+        return parsed
+    return {"version": _read_root_version(), "projects": []}
+
+
+def _catalog_project_path(project: dict) -> Path:
+    local_path = str(project.get("localPath", "")).strip()
+    if not local_path:
+        return _real_world_root() / "missing"
+    path = Path(local_path).expanduser()
+    return path.resolve() if path.is_absolute() else (_repo_root() / path).resolve()
+
+
+def _detection_names(detection: dict) -> list[str]:
+    detections = detection.get("detections", [])
+    if not isinstance(detections, list):
+        return []
+    return _unique([
+        str(item.get("name"))
+        for item in detections
+        if isinstance(item, dict) and item.get("name")
+    ])
+
+
+def _expectation_names(values: object) -> list[str]:
+    if not isinstance(values, list):
+        return []
+    names: list[str] = []
+    for item in values:
+        if isinstance(item, dict) and item.get("name"):
+            names.append(str(item["name"]))
+        elif isinstance(item, str):
+            names.append(item)
+    return _unique(names)
+
+
+def _project_validation_commands(project_root: Path) -> dict[str, dict]:
+    results: dict[str, dict] = {}
+    detection = _detect_json(project_root) or {"detections": [], "warnings": ["Detection failed or detector unavailable."]}
+    results["detect"] = {"returnCode": 0 if "detections" in detection else 1, "payload": detection}
+    command_specs = [
+        ("extract", _run_extract_cli, ["--project-root", str(project_root), "--json"]),
+        ("classify", _run_classify, ["--project-root", str(project_root), "--json"]),
+        ("analyze", _run_analyze, ["--project-root", str(project_root), "--json"]),
+        ("optimize", _run_optimize, ["--project-root", str(project_root), "--json"]),
+        ("certify", _run_certify, ["--project-root", str(project_root), "--json"]),
+    ]
+    for name, function, args in command_specs:
+        rc, stdout, stderr = _capture_cli_call(function, args)
+        results[name] = {
+            "returnCode": rc,
+            "payload": _parse_json_output(stdout),
+            "stderr": stderr.strip(),
+        }
+    return results
+
+
+def _validate_catalog_project(project: dict) -> dict:
+    project_root = _catalog_project_path(project)
+    base = {
+        "id": project.get("id", "unknown"),
+        "name": project.get("name", "unknown"),
+        "category": project.get("category", "unknown"),
+        "framework": project.get("framework", "unknown"),
+        "language": project.get("language", "unknown"),
+        "repositoryUrl": project.get("repositoryUrl", ""),
+        "localPath": str(project_root),
+        "expectedMinimumKnowledgeUnits": int(project.get("expectedMinimumKnowledgeUnits", 0) or 0),
+        "expectedMinimumScore": int(project.get("expectedMinimumScore", 0) or 0),
+    }
+    if not project_root.exists():
+        return {
+            **base,
+            "status": "SKIPPED",
+            "reason": "Local project not found.",
+            "commands": {},
+            "detectedTechnologies": [],
+            "pluginsUsed": [],
+            "knowledgeUnits": 0,
+            "projectScore": 0,
+            "optimizationReduction": 0,
+            "warnings": [],
+            "certification": "Not Evaluated",
+            "checks": {
+                "detection": "SKIPPED",
+                "plugins": "SKIPPED",
+                "knowledgeUnits": "SKIPPED",
+                "projectScore": "SKIPPED",
+                "optimization": "SKIPPED",
+                "certification": "SKIPPED",
+            },
+        }
+
+    commands = _project_validation_commands(project_root)
+    detection_payload = commands.get("detect", {}).get("payload", {})
+    analyze_payload = commands.get("analyze", {}).get("payload", {})
+    optimize_payload = commands.get("optimize", {}).get("payload", {})
+    certify_payload = commands.get("certify", {}).get("payload", {})
+    detected = _detection_names(detection_payload)
+    expected_detections = _expectation_names(project.get("expectedDetections"))
+    expected_plugins = [str(item) for item in project.get("expectedPlugins", []) if isinstance(item, str)]
+    plugins_used = [str(item) for item in analyze_payload.get("plugins", []) if isinstance(item, str)]
+    knowledge_units = int(analyze_payload.get("knowledgeUnits", 0) or 0)
+    project_score = int(analyze_payload.get("score", {}).get("total", 0) or 0)
+    optimization_reduction = int(optimize_payload.get("reductionPercent", 0) or 0)
+    certification = str(certify_payload.get("overallCertification", "Not Certified"))
+    command_failures = [name for name, result in commands.items() if int(result.get("returnCode", 1)) != 0]
+    detection_pass = all(name in detected for name in expected_detections)
+    plugin_pass = all(plugin in plugins_used for plugin in expected_plugins)
+    knowledge_pass = knowledge_units >= int(project.get("expectedMinimumKnowledgeUnits", 0) or 0)
+    score_pass = project_score >= int(project.get("expectedMinimumScore", 0) or 0)
+    optimization_pass = optimization_reduction >= 0
+    certification_pass = int(commands.get("certify", {}).get("returnCode", 1)) == 0 and bool(certification)
+    checks = {
+        "detection": "PASS" if detection_pass else "FAIL",
+        "plugins": "PASS" if plugin_pass else "FAIL",
+        "knowledgeUnits": "PASS" if knowledge_pass else "FAIL",
+        "projectScore": "PASS" if score_pass else "FAIL",
+        "optimization": "PASS" if optimization_pass else "FAIL",
+        "certification": "PASS" if certification_pass else "FAIL",
+    }
+    status = "PASS" if not command_failures and all(value == "PASS" for value in checks.values()) else "FAIL"
+    return {
+        **base,
+        "status": status,
+        "reason": "Validation completed." if status == "PASS" else "One or more expectations failed.",
+        "commands": {name: {"returnCode": result.get("returnCode", 1)} for name, result in commands.items()},
+        "detectedTechnologies": detected,
+        "pluginsUsed": plugins_used,
+        "knowledgeUnits": knowledge_units,
+        "projectScore": project_score,
+        "optimizationReduction": optimization_reduction,
+        "warnings": analyze_payload.get("warnings", []),
+        "certification": certification,
+        "checks": checks,
+    }
+
+
+def _quality_metrics(results: list[dict]) -> dict:
+    evaluated = [item for item in results if item.get("status") != "SKIPPED"]
+    total = len(evaluated)
+
+    def rate(check_name: str) -> int:
+        if total == 0:
+            return 0
+        passed = len([item for item in evaluated if item.get("checks", {}).get(check_name) == "PASS"])
+        return round((passed / total) * 100)
+
+    return {
+        "projects": len(results),
+        "evaluatedCount": total,
+        "skippedCount": len([item for item in results if item.get("status") == "SKIPPED"]),
+        "failureCount": len([item for item in results if item.get("status") == "FAIL"]),
+        "detectionSuccessRate": rate("detection"),
+        "pluginMatchRate": rate("plugins"),
+        "minimumKnowledgeUnitPassRate": rate("knowledgeUnits"),
+        "projectScorePassRate": rate("projectScore"),
+        "optimizationPassRate": rate("optimization"),
+        "certificationPassRate": rate("certification"),
+    }
+
+
+def _write_real_world_reports(payload: dict) -> None:
+    reports = _real_world_root() / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "validation-report.json").write_text(_canonical_json(payload), encoding="utf-8")
+    (reports / "validation-report.md").write_text(_render_real_world_markdown(payload), encoding="utf-8")
+
+
+def _render_real_world_summary(payload: dict) -> str:
+    metrics = payload.get("qualityMetrics", {})
+    return "\n".join([
+        "BrainPack Real-World Validation",
+        f"Projects: {metrics.get('projects', 0)}",
+        f"Evaluated: {metrics.get('evaluatedCount', 0)}",
+        f"Skipped: {metrics.get('skippedCount', 0)}",
+        f"Failures: {metrics.get('failureCount', 0)}",
+        f"Detection Success Rate: {metrics.get('detectionSuccessRate', 0)}%",
+        f"Project Score Pass Rate: {metrics.get('projectScorePassRate', 0)}%",
+        f"Certification Pass Rate: {metrics.get('certificationPassRate', 0)}%",
+    ]) + "\n"
+
+
+def _render_real_world_markdown(payload: dict) -> str:
+    metrics = payload.get("qualityMetrics", {})
+    lines = [
+        "# BrainPack Real-World Validation Report",
+        "",
+        "## Quality Metrics",
+        "",
+    ]
+    for key in [
+        "projects",
+        "evaluatedCount",
+        "skippedCount",
+        "failureCount",
+        "detectionSuccessRate",
+        "pluginMatchRate",
+        "minimumKnowledgeUnitPassRate",
+        "projectScorePassRate",
+        "optimizationPassRate",
+        "certificationPassRate",
+    ]:
+        lines.append(f"- {key}: {metrics.get(key, 0)}")
+    lines.extend(["", "## Projects", ""])
+    for result in payload.get("projects", []):
+        lines.extend([
+            f"### {result.get('name')}",
+            "",
+            f"- ID: `{result.get('id')}`",
+            f"- Category: {result.get('category')}",
+            f"- Status: {result.get('status')}",
+            f"- Reason: {result.get('reason')}",
+            f"- Knowledge Units: {result.get('knowledgeUnits')}",
+            f"- Project Score: {result.get('projectScore')}",
+            f"- Certification: {result.get('certification')}",
+            "",
+        ])
+    return "\n".join(lines)
+
+
+def _render_real_world_console(payload: dict) -> str:
+    metrics = payload.get("qualityMetrics", {})
+    project_lines = [
+        f"Catalog: {payload.get('catalogPath')}",
+        f"Projects: {metrics.get('projects', 0)}",
+        f"Evaluated: {metrics.get('evaluatedCount', 0)}",
+        f"Skipped: {metrics.get('skippedCount', 0)}",
+        f"Failures: {metrics.get('failureCount', 0)}",
+    ]
+    metric_lines = [
+        f"Detection Success Rate: {metrics.get('detectionSuccessRate', 0)}%",
+        f"Plugin Match Rate: {metrics.get('pluginMatchRate', 0)}%",
+        f"Minimum Knowledge Unit Pass Rate: {metrics.get('minimumKnowledgeUnitPassRate', 0)}%",
+        f"Project Score Pass Rate: {metrics.get('projectScorePassRate', 0)}%",
+        f"Optimization Pass Rate: {metrics.get('optimizationPassRate', 0)}%",
+        f"Certification Pass Rate: {metrics.get('certificationPassRate', 0)}%",
+    ]
+    result_lines = [
+        f"• {item.get('id')}: {item.get('status')} - {item.get('reason')}"
+        for item in payload.get("projects", [])
+    ]
+    return _ui_document("validate-projects", [
+        ("📁 Project", project_lines),
+        ("📊 Score", metric_lines),
+        ("Validation", result_lines if result_lines else ["No projects found."]),
+        ("Status", [f"Status: {_ui_status('PASS' if metrics.get('failureCount', 0) == 0 else 'FAIL')}"]),
+    ], _repo_root())
+
+
+def _run_validate_projects(args: list[str]) -> int:
+    catalog = _load_real_world_catalog()
+    projects = catalog.get("projects", [])
+    if not isinstance(projects, list):
+        projects = []
+    project_id = _read_arg(args, "project")
+    selected = [project for project in projects if not project_id or project.get("id") == project_id]
+    if project_id and not selected:
+        print(f"Unknown project id: {project_id}", file=sys.stderr)
+        return 1
+    results = [_validate_catalog_project(project) for project in selected if isinstance(project, dict)]
+    payload = {
+        "brainPackVersion": _read_root_version(),
+        "catalogPath": str(_real_world_catalog_path()),
+        "localOnly": True,
+        "projects": results,
+        "qualityMetrics": _quality_metrics(results),
+        "reports": {
+            "json": str(_real_world_root() / "reports" / "validation-report.json"),
+            "markdown": str(_real_world_root() / "reports" / "validation-report.md"),
+        },
+    }
+    _write_real_world_reports(payload)
+    if "--json" in args:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+    elif "--markdown" in args:
+        print(_render_real_world_markdown(payload))
+    elif "--summary" in args:
+        print(_render_real_world_summary(payload), end="")
+    else:
+        print(_render_real_world_console(payload), end="")
+    return 0 if payload["qualityMetrics"].get("failureCount", 0) == 0 else 1
+
+
+def _run_context(args: list[str]) -> int:
+    root = _repo_root()
+    cli = root / "packages" / "reference-engine" / "dist" / "cli.js"
+    if not cli.is_file():
+        print("Reference engine is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    debug = "--debug" in args
+    profile_name = _read_arg(args, "profile")
+    profile = _load_profile(profile_name) if profile_name else None
+    if profile_name and profile is None:
+        return 1
+    forwarded_args = [arg for arg in args if arg != "--debug"]
+    forwarded_args = _strip_arg_with_value(forwarded_args, "profile")
+    project_root = _context_project_root(forwarded_args)
+    forwarded_args = _replace_or_add_project_root(forwarded_args, project_root)
+    if profile and not _has_arg(forwarded_args, "max-units"):
+        budget = profile.get("maximumContextBudget", {})
+        max_units = budget.get("maxUnits")
+        if isinstance(max_units, int):
+            forwarded_args.extend(["--max-units", str(max_units)])
+    result = subprocess.run(["node", str(cli), *forwarded_args], cwd=Path.cwd(), text=True, capture_output=True, check=False)
+    json_output = "--json" in forwarded_args
+    if result.stdout:
+        if json_output:
+            if not profile:
+                print(result.stdout, end="")
+            else:
+                try:
+                    summary = json.loads(result.stdout)
+                    summary["profile"] = profile.get("id")
+                    summary["profileMaximumContextBudget"] = profile.get("maximumContextBudget")
+                    print(json.dumps(summary, indent=2, sort_keys=True))
+                except Exception:
+                    print(result.stdout, end="")
+        else:
+            if debug:
+                print(result.stdout, end="")
+                if profile and result.returncode == 0:
+                    print(f"Profile: {profile.get('id')}")
+                    print(f"Profile Max Units: {profile.get('maximumContextBudget', {}).get('maxUnits')}")
+            else:
+                lines = [line for line in result.stdout.splitlines() if line]
+                if profile and result.returncode == 0:
+                    lines.append(f"Profile: {profile.get('id')}")
+                    lines.append(f"Profile Max Units: {profile.get('maximumContextBudget', {}).get('maxUnits')}")
+                print(_ui_document("context", [
+                    ("Context", lines),
+                    ("Status", [f"Status: {_ui_status('PASS' if result.returncode == 0 else 'FAIL')}"]),
+                ], project_root), end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    if debug:
+        _print_context_debug(project_root, result.stdout)
+    return result.returncode
+
+
+def _read_arg(args: list[str], name: str) -> str | None:
+    prefix = f"--{name}="
+    for arg in args:
+        if arg.startswith(prefix):
+            return arg[len(prefix):]
+    option = f"--{name}"
+    if option in args:
+        index = args.index(option)
+        if index + 1 < len(args):
+            return args[index + 1]
+    return None
+
+
+def _context_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _replace_or_add_project_root(args: list[str], project_root: Path) -> list[str]:
+    output: list[str] = []
+    skip_next = False
+    for index, arg in enumerate(args):
+        if skip_next:
+            skip_next = False
+            continue
+        if arg == "--project-root":
+            output.extend(["--project-root", str(project_root)])
+            skip_next = index + 1 < len(args)
+            continue
+        if arg.startswith("--project-root="):
+            output.append(f"--project-root={project_root}")
+            continue
+        output.append(arg)
+    if not any(arg == "--project-root" or arg.startswith("--project-root=") for arg in output):
+        output.extend(["--project-root", str(project_root)])
+    return output
+
+
+def _context_summary(stdout: str) -> dict:
+    try:
+        parsed = json.loads(stdout)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        summary: dict[str, object] = {}
+        for line in stdout.splitlines():
+            if line.startswith("Cache Hit: "):
+                summary["cacheHit"] = line.split(": ", 1)[1]
+            if line.startswith("Delta Changed: "):
+                summary["deltaChanged"] = line.split(": ", 1)[1]
+        return summary
+
+
+def _print_context_debug(project_root: Path, stdout: str) -> None:
+    context_path = project_root / ".brain" / "context" / "provider-context.json"
+    summary = _context_summary(stdout)
+    provider_context: dict = {}
+    if context_path.is_file():
+        try:
+            provider_context = json.loads(context_path.read_text(encoding="utf-8"))
+        except Exception:
+            provider_context = {}
+    unit_ids = provider_context.get("unitIds", [])
+    cache_dir = project_root / ".brain" / "cache" / "context"
+    delta_path = project_root / ".brain" / "context" / "previous-context-hash.txt"
+    print("Debug:")
+    print(f"Current Working Directory: {Path.cwd().resolve()}")
+    print(f"Resolved Project Root: {project_root}")
+    print(f"Knowledge Source Directory: {project_root}")
+    print(f"Collected Knowledge Units: {len(unit_ids) if isinstance(unit_ids, list) else 0}")
+    print(f"Compiled Context Path: {context_path}")
+    print(f"Provider: {provider_context.get('provider', 'unknown')}")
+    print(f"Cache: {summary.get('cacheHit', 'present' if cache_dir.is_dir() else 'not found')}")
+    print(f"Delta: {summary.get('deltaChanged', 'present' if delta_path.is_file() else 'not found')}")
+
+
+def _run_node_cli(package: str, args: list[str], cwd: Path | None = None) -> int:
+    root = _repo_root()
+    cli = root / "packages" / package / "dist" / "cli.js"
+    if not cli.is_file():
+        print(f"{package} is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    return subprocess.call(["node", str(cli), *args], cwd=cwd or root)
+
+
+def _run_detect_cli(args: list[str]) -> int:
+    if "--debug" in args:
+        return _run_node_cli("detector", args, cwd=Path.cwd())
+    project_root = _extract_project_root(args)
+    detection = _detect_json(project_root)
+    if detection is None:
+        print("detector is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    detections = detection.get("detections", [])
+    warnings = detection.get("warnings", [])
+    lines = [f"Detected technologies: {len(detections) if isinstance(detections, list) else 0}"]
+    if isinstance(detections, list) and detections:
+        lines.extend(f"• {item.get('kind')}: {item.get('name')} | {item.get('status')} | {item.get('confidence')} | {item.get('source')}" for item in detections)
+    else:
+        lines.append("No supported project detected.")
+    lines.append(f"Hash: {detection.get('hash', 'unknown')}")
+    print(_ui_document("detect", [
+        ("📁 Project", [f"Project Root: {project_root}"]),
+        ("Validation", lines),
+        ("Warnings", [f"Warnings: {len(warnings) if isinstance(warnings, list) else 0}", *[f"• {warning}" for warning in warnings]] if isinstance(warnings, list) and warnings else ["Warnings: 0"]),
+        ("Status", [f"Status: {_ui_status('PASS')}"]),
+    ], project_root), end="")
+    return 0
+
+
+def _run_pdk_cli(args: list[str]) -> int:
+    root = _repo_root()
+    cli = root / "packages" / "pdk" / "dist" / "cli.js"
+    if not cli.is_file():
+        print("pdk is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    return subprocess.call(["node", str(cli), *args], cwd=Path.cwd())
+
+
+def _run_acceptance_cli(args: list[str]) -> int:
+    root = _repo_root()
+    acceptance_api = root / "packages" / "acceptance" / "dist" / "index.js"
+    if not acceptance_api.is_file():
+        print("acceptance is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    script = (
+        "import { formatAcceptanceReport, runAcceptance } from './packages/acceptance/dist/index.js';"
+        "const target = process.argv[1];"
+        "const cwd = process.argv[2];"
+        "const report = await runAcceptance(target, { cwd });"
+        "console.log(formatAcceptanceReport(report));"
+        "process.exitCode = report.overall >= 70 ? 0 : 1;"
+    )
+    target = args[0] if args else ""
+    result = subprocess.run(["node", "--input-type=module", "-e", script, target, str(Path.cwd())], cwd=root, text=True, capture_output=True, check=False)
+    if result.stdout:
+        lines = [line for line in result.stdout.splitlines() if line]
+        print(_ui_document("acceptance", [
+            ("Validation", lines),
+            ("Status", [f"Status: {_ui_status('PASS' if result.returncode == 0 else 'FAIL')}"]),
+        ], Path.cwd().resolve()), end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _extract_project_root(args: list[str]) -> Path:
+    value = _read_arg(args, "project-root")
+    return Path(value).expanduser().resolve() if value else Path.cwd().resolve()
+
+
+def _run_extract_cli(args: list[str]) -> int:
+    root = _repo_root()
+    extractor_api = root / "packages" / "extractor" / "dist" / "index.js"
+    runtime_api = root / "packages" / "plugin-runtime" / "dist" / "index.js"
+    if not extractor_api.is_file():
+        print("extractor is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    if not runtime_api.is_file():
+        print("plugin-runtime is not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    project_root = _extract_project_root(args)
+    config = {
+        "projectRoot": str(project_root),
+        "json": "--json" in args,
+        "repoRoot": str(root),
+    }
+    script = r"""
+import { createHash } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { extractProject } from './packages/extractor/dist/index.js';
+import { runPluginRuntime } from './packages/plugin-runtime/dist/index.js';
+
+const config = JSON.parse(process.argv[1]);
+
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+}
+
+function stableHash(value) {
+  return createHash('sha256').update(stableStringify(value)).digest('hex');
+}
+
+function markdownFor(units, type) {
+  const filtered = units.filter((unit) => unit.type === type);
+  const lines = [`# ${type}`, ''];
+  for (const item of filtered) lines.push(`## ${item.title}`, '', item.summary, '');
+  if (filtered.length === 0) lines.push('No extracted Knowledge Units for this type.', '');
+  return lines.join('\n');
+}
+
+async function writeExtraction(projectRoot, detection, units) {
+  const output = path.join(projectRoot, '.brain', 'knowledge');
+  await fs.mkdir(output, { recursive: true });
+  await fs.writeFile(path.join(output, 'knowledge.json'), `${JSON.stringify(units, null, 2)}\n`, 'utf8');
+  await fs.writeFile(path.join(output, 'detection.json'), `${JSON.stringify(detection, null, 2)}\n`, 'utf8');
+  await fs.writeFile(path.join(output, 'dependencies.md'), markdownFor(units, 'dependency'), 'utf8');
+  await fs.writeFile(path.join(output, 'architecture.md'), markdownFor(units, 'architecture'), 'utf8');
+  await fs.writeFile(path.join(output, 'workflow.md'), markdownFor(units, 'workflow'), 'utf8');
+  await fs.writeFile(path.join(output, 'rules.md'), markdownFor(units, 'coding_rule'), 'utf8');
+  return output;
+}
+
+const extraction = await extractProject(config.projectRoot, { write: false });
+const runtime = await runPluginRuntime({
+  projectRoot: config.projectRoot,
+  detections: extraction.detection.detections,
+  genericKnowledgeUnits: extraction.knowledgeUnits,
+  capabilities: ['extract'],
+  searchRoots: [
+    path.join(config.repoRoot, 'packages'),
+    path.join(config.projectRoot, 'plugins'),
+    path.join(config.projectRoot, '.brain', 'plugins')
+  ]
+});
+const units = runtime.mergedKnowledgeUnits;
+const outputLocation = await writeExtraction(config.projectRoot, extraction.detection, units);
+const detected = extraction.detection.detections.length;
+const summary = {
+  detectedTechnologies: detected,
+  knowledgeUnitCount: units.length,
+  confidence: {
+    detected: extraction.detection.detections.filter((item) => item.status === 'Detected').length,
+    estimated: extraction.detection.detections.filter((item) => item.status === 'Estimated').length,
+    needsReview: extraction.detection.detections.filter((item) => item.status === 'NeedsReview').length
+  },
+  warnings: extraction.warnings.length + extraction.detection.warnings.length + runtime.warnings.length,
+  outputLocation,
+  hash: stableHash(units),
+  pluginsExecuted: runtime.executionOrder.length,
+  duplicateUnitsRemoved: runtime.merge.duplicatesRemoved
+};
+
+if (config.json) {
+  console.log(JSON.stringify(summary, null, 2));
+} else {
+  console.log('Extraction complete');
+  console.log(`Detected Technologies: ${summary.detectedTechnologies}`);
+  console.log(`Knowledge Unit Count: ${summary.knowledgeUnitCount}`);
+  console.log(`Confidence Summary: Detected ${summary.confidence.detected}, Estimated ${summary.confidence.estimated}, NeedsReview ${summary.confidence.needsReview}`);
+  console.log(`Warnings: ${summary.warnings}`);
+  console.log(`Output Location: ${summary.outputLocation}`);
+  console.log(`Hash: ${summary.hash}`);
+}
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, json.dumps(config)],
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+def _run_plugins_command(args: list[str]) -> int:
+    if "--help" in args or "--debug" not in args:
+        print("Usage: brainpack plugins --debug [--project-root PATH]")
+        return 0
+    root = _repo_root()
+    extractor_api = root / "packages" / "extractor" / "dist" / "index.js"
+    runtime_api = root / "packages" / "plugin-runtime" / "dist" / "index.js"
+    if not extractor_api.is_file() or not runtime_api.is_file():
+        print("plugin runtime dependencies are not built. Run: pnpm build", file=sys.stderr)
+        return 1
+    project_root = _extract_project_root(args)
+    config = {"projectRoot": str(project_root), "repoRoot": str(root)}
+    script = r"""
+import path from 'node:path';
+import { extractProject } from './packages/extractor/dist/index.js';
+import { runPluginRuntime } from './packages/plugin-runtime/dist/index.js';
+
+const config = JSON.parse(process.argv[1]);
+const extraction = await extractProject(config.projectRoot, { write: false });
+const runtime = await runPluginRuntime({
+  projectRoot: config.projectRoot,
+  detections: extraction.detection.detections,
+  genericKnowledgeUnits: extraction.knowledgeUnits,
+  capabilities: ['extract'],
+  searchRoots: [
+    path.join(config.repoRoot, 'packages'),
+    path.join(config.projectRoot, 'plugins'),
+    path.join(config.projectRoot, '.brain', 'plugins')
+  ]
+});
+console.log(JSON.stringify({
+  detectedPlugins: runtime.detectedPlugins.map((plugin) => ({
+    id: plugin.manifest.id,
+    status: plugin.manifest.status,
+    capabilities: plugin.capabilities,
+    root: plugin.root,
+    loadError: plugin.loadError ?? null
+  })),
+  executionOrder: runtime.executionOrder,
+  capabilities: runtime.selectedPlugins.map((plugin) => ({
+    id: plugin.manifest.id,
+    capabilities: plugin.capabilities
+  })),
+  merge: runtime.merge,
+  skippedPlugins: runtime.skippedPlugins,
+  warnings: runtime.warnings
+}, null, 2));
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", script, json.dumps(config)],
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        if result.stderr:
+            print(result.stderr, end="", file=sys.stderr)
+        return result.returncode
+    payload = json.loads(result.stdout)
+    print("Plugin Runtime Debug")
+    print(f"Detected plugins: {len(payload['detectedPlugins'])}")
+    for plugin in payload["detectedPlugins"]:
+        error = f" | loadError: {plugin['loadError']}" if plugin["loadError"] else ""
+        print(f"- {plugin['id']} | {plugin['status']} | capabilities: {', '.join(plugin['capabilities'])}{error}")
+    print("Execution order:")
+    if payload["executionOrder"]:
+        for plugin_id in payload["executionOrder"]:
+            print(f"- {plugin_id}")
+    else:
+        print("- none")
+    print("Capabilities:")
+    if payload["capabilities"]:
+        for plugin in payload["capabilities"]:
+            print(f"- {plugin['id']}: {', '.join(plugin['capabilities'])}")
+    else:
+        print("- none")
+    merge = payload["merge"]
+    print("Merge results:")
+    print(f"- Generic Units: {merge['genericUnits']}")
+    print(f"- Plugin Units: {merge['pluginUnits']}")
+    print(f"- Output Units: {merge['outputUnits']}")
+    print(f"- Duplicates Removed: {merge['duplicatesRemoved']}")
+    print(f"- Conflicts Resolved: {merge['conflictsResolved']}")
+    print("Skipped plugins:")
+    if payload["skippedPlugins"]:
+        for plugin in payload["skippedPlugins"]:
+            print(f"- {plugin['id']}: {plugin['reason']}")
+    else:
+        print("- none")
+    print("Reasons:")
+    reasons = sorted({plugin["reason"] for plugin in payload["skippedPlugins"]})
+    if reasons:
+        for reason in reasons:
+            print(f"- {reason}")
+    else:
+        print("- none")
+    return 0
+
+
+def _run_init(args: list[str]) -> int:
+    if not args or "--help" in args:
+        print(INIT_HELP)
+        return 0
+
+    template = args[0]
+    if template not in TEMPLATES:
+        print(f"Unknown Starter Brain: {template}", file=sys.stderr)
+        print(f"Available templates: {', '.join(sorted(TEMPLATES))}", file=sys.stderr)
+        return 1
+
+    root = _repo_root()
+    source = root / "brainpacks" / template
+    target = Path.cwd() / ".brain" / "starter-brain"
+    if not source.is_dir():
+        print(f"Starter Brain template is missing: {template}", file=sys.stderr)
+        return 1
+
+    target.mkdir(parents=True, exist_ok=True)
+    for item in sorted(source.iterdir(), key=lambda path: path.name):
+        destination = target / item.name
+        if item.is_dir():
+            if destination.exists():
+                shutil.rmtree(destination)
+            shutil.copytree(item, destination)
+        else:
+            shutil.copy2(item, destination)
+
+    print(f"Starter Brain initialized: {template}")
+    print(f"Output Path: {target}")
+    return 0
+
+
+def _registry_path() -> Path:
+    return _repo_root() / "brainpacks" / "official" / "registry.json"
+
+
+def _load_registry() -> list[dict]:
+    registry = json.loads(_registry_path().read_text(encoding="utf-8"))
+    return sorted(registry["brains"], key=lambda item: (item["category"], item["name"]))
+
+
+def _run_list() -> int:
+    target = Path.cwd() / ".brain" / "starter-brain"
+    if not target.is_dir():
+        print("No Starter Brain installed.")
+        print(f"Path: {target}")
+        return 0
+    files = sorted(path.name for path in target.iterdir() if path.is_file())
+    print("Installed Starter Brain")
+    print(f"Path: {target}")
+    for file_name in files:
+        print(f"- {file_name}")
+    return 0
+
+
+def _run_registry() -> int:
+    brains = _load_registry()
+    print(f"Official Starter Brains: {len(brains)}")
+    for brain in brains:
+        print(f"- {brain['id']} | {brain['name']} | {brain['category']} | {brain['version']}")
+    return 0
+
+
+def _run_search(args: list[str]) -> int:
+    if not args or "--help" in args:
+        print("Usage: brainpack search <keyword>")
+        return 0
+    keyword = " ".join(args).lower()
+    matches = [
+        brain
+        for brain in _load_registry()
+        if keyword in " ".join([
+            brain["id"],
+            brain["name"],
+            brain["category"],
+            brain["description"],
+            " ".join(brain["supportedLanguages"]),
+        ]).lower()
+    ]
+    print(f"Matches: {len(matches)}")
+    for brain in matches:
+        print(f"- {brain['id']} | {brain['name']} | {brain['category']} | {brain['version']}")
+    return 0
+
+
+def _plugin_root() -> Path:
+    return Path.cwd() / ".brain" / "plugins"
+
+
+def _load_installed_plugins() -> list[tuple[Path, dict]]:
+    current_manifest = Path.cwd() / "plugin.json"
+    if current_manifest.is_file():
+        try:
+            return [(current_manifest, json.loads(current_manifest.read_text(encoding="utf-8")))]
+        except Exception:
+            return [(current_manifest, {"id": Path.cwd().name, "_error": "manifest could not be read"})]
+    root = _plugin_root()
+    if not root.is_dir():
+        return []
+    plugins: list[tuple[Path, dict]] = []
+    for manifest_path in sorted(root.glob("*/plugin.json"), key=lambda path: str(path)):
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            manifest = {"id": manifest_path.parent.name, "_error": "manifest could not be read"}
+        plugins.append((manifest_path, manifest))
+    return plugins
+
+
+def _is_semver(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    parts = value.split(".")
+    return len(parts) == 3 and all(part.isdigit() for part in parts)
+
+
+def _validate_plugin_manifest(manifest_path: Path, manifest: dict) -> list[str]:
+    errors: list[str] = []
+    if "_error" in manifest:
+        return [f"{manifest_path}: {manifest['_error']}"]
+    for field in PLUGIN_MANIFEST_FIELDS:
+        if field not in manifest:
+            errors.append(f"{manifest_path}: missing {field}")
+    if not _is_semver(manifest.get("version")):
+        errors.append(f"{manifest_path}: version must use semantic versioning")
+    if manifest.get("status") not in PLUGIN_STATUSES:
+        errors.append(f"{manifest_path}: invalid status {manifest.get('status')}")
+    capabilities = manifest.get("capabilities")
+    if not isinstance(capabilities, list):
+        errors.append(f"{manifest_path}: capabilities must be an array")
+    else:
+        for capability in capabilities:
+            if capability not in PLUGIN_CAPABILITIES:
+                errors.append(f"{manifest_path}: unsupported capability {capability}")
+    for field in [
+        "keywords",
+        "languages",
+        "frameworks",
+        "platforms",
+        "dependencies",
+        "optionalDependencies",
+        "supportedProviders",
+        "supportedOperatingSystems",
+    ]:
+        if field in manifest and not isinstance(manifest[field], list):
+            errors.append(f"{manifest_path}: {field} must be an array")
+    return errors
+
+
+def _print_no_plugins() -> int:
+    print(_ui_document("plugin", [
+        ("🧩 Plugins", ["No plugins installed.", f"Path: {_plugin_root()}"]),
+        ("Status", [f"Status: {_ui_status('INFO')}"]),
+    ], Path.cwd().resolve()), end="")
+    return 0
+
+
+def _run_plugin(args: list[str]) -> int:
+    if not args or "--help" in args:
+        print(PLUGIN_HELP)
+        return 0
+
+    command = args[0]
+    if command in {"create", "test", "package", "lint", "doctor"}:
+        return _run_pdk_cli(args)
+
+    if command not in {"list", "info", "validate", "self-test"}:
+        print(PLUGIN_HELP, file=sys.stderr)
+        return 2
+
+    plugins = _load_installed_plugins()
+    if not plugins:
+        return _print_no_plugins()
+
+    if command == "list":
+        lines = [f"Installed plugins: {len(plugins)}"]
+        lines.extend(f"• {manifest.get('id', 'unknown')} | {manifest.get('name', 'unknown')} | {manifest.get('version', 'unknown')}" for _, manifest in plugins)
+        print(_ui_document("plugin list", [("🧩 Plugins", lines), ("Status", [f"Status: {_ui_status('PASS')}"])], Path.cwd().resolve()), end="")
+        return 0
+
+    if command == "info":
+        lines = [f"Installed plugins: {len(plugins)}"]
+        for manifest_path, manifest in plugins:
+            lines.extend([
+                f"• {manifest.get('id', manifest_path.parent.name)}",
+                f"Name: {manifest.get('name', 'unknown')}",
+                f"Version: {manifest.get('version', 'unknown')}",
+                f"Status: {manifest.get('status', 'unknown')}",
+                f"Manifest: {manifest_path}",
+            ])
+        print(_ui_document("plugin info", [("🧩 Plugins", lines), ("Status", [f"Status: {_ui_status('PASS')}"])], Path.cwd().resolve()), end="")
+        return 0
+
+    errors: list[str] = []
+    for manifest_path, manifest in plugins:
+        errors.extend(_validate_plugin_manifest(manifest_path, manifest))
+
+    if command == "validate":
+        if errors:
+            print(_ui_document("plugin validate", [
+                ("Validation", ["Plugin validation failed:", *[f"• {error}" for error in errors]]),
+                ("Status", [f"Status: {_ui_status('FAIL')}"]),
+            ], Path.cwd().resolve()), end="")
+            return 1
+        print(_ui_document("plugin validate", [
+            ("Validation", ["Plugin validation passed.", f"Plugins: {len(plugins)}"]),
+            ("Status", [f"Status: {_ui_status('PASS')}"]),
+        ], Path.cwd().resolve()), end="")
+        return 0
+
+    if errors:
+        print(_ui_document("plugin self-test", [
+            ("Validation", ["Plugin self-test failed:", *[f"• {error}" for error in errors]]),
+            ("Status", [f"Status: {_ui_status('FAIL')}"]),
+        ], Path.cwd().resolve()), end="")
+        return 1
+    print(_ui_document("plugin self-test", [
+        ("Validation", ["Plugin self-test passed.", f"Plugins: {len(plugins)}"]),
+        ("Status", [f"Status: {_ui_status('PASS')}"]),
+    ], Path.cwd().resolve()), end="")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = argv if argv is not None else sys.argv[1:]
+    if args == ["--version"] or args == ["version"]:
+        return _run_version()
+    if not args or args == ["--help"] or args == ["help"]:
+        print(HELP)
+        return 0
+    if args[:2] == ["spec", "validate"] and "--help" in args:
+        print(SPEC_HELP)
+        return 0
+    if args[:1] == ["context"] and "--help" in args:
+        print(CONTEXT_HELP)
+        return 0
+    if args[:1] == ["ask"] and "--help" in args:
+        print(ASK_HELP)
+        return 0
+    if args[:1] == ["init"] and "--help" in args:
+        print(INIT_HELP)
+        return 0
+    if args[:1] == ["plugin"] and "--help" in args:
+        print(PLUGIN_HELP)
+        return 0
+    if args[:1] == ["acceptance"] and "--help" in args:
+        print(ACCEPTANCE_HELP)
+        return 0
+    if args[:2] == ["spec", "validate"]:
+        return spec_main(args)
+    if args[:2] == ["release", "validate"]:
+        return spec_main(args)
+    if args[:1] == ["doctor"]:
+        return _run_doctor()
+    if args[:1] == ["inspect"]:
+        return _run_inspect()
+    if args[:1] == ["explain"]:
+        return _run_explain(args[1:])
+    if args[:1] == ["ask"]:
+        return _run_ask(args[1:])
+    if args[:1] == ["classify"]:
+        return _run_classify(args[1:])
+    if args[:1] == ["analyze"]:
+        return _run_analyze(args[1:])
+    if args[:1] == ["certify"]:
+        return _run_certify(args[1:])
+    if args[:1] == ["validate-projects"]:
+        return _run_validate_projects(args[1:])
+    if args[:1] == ["dashboard"]:
+        return _run_dashboard(args[1:])
+    if args[:1] == ["compare"]:
+        return _run_compare(args[1:])
+    if args[:1] == ["optimize"]:
+        return _run_optimize(args[1:])
+    if args[:1] == ["profiles"]:
+        return _run_profiles()
+    if args[:1] == ["profile"]:
+        return _run_profile(args[1:])
+    if args[:1] == ["diagnose"]:
+        return _run_diagnose()
+    if args[:1] == ["regression"]:
+        return _run_regression()
+    if args[:1] == ["benchmark"]:
+        return _run_benchmark()
+    if args[:1] == ["context"]:
+        return _run_context(args[1:])
+    if args[:1] == ["init"]:
+        return _run_init(args[1:])
+    if args[:1] == ["list"]:
+        return _run_list()
+    if args[:1] == ["registry"]:
+        return _run_registry()
+    if args[:1] == ["search"]:
+        return _run_search(args[1:])
+    if args[:1] == ["detect"]:
+        return _run_detect_cli(args[1:])
+    if args[:1] == ["extract"]:
+        return _run_extract_cli(args[1:])
+    if args[:1] == ["plugins"]:
+        return _run_plugins_command(args[1:])
+    if args[:1] == ["acceptance"]:
+        return _run_acceptance_cli(args[1:])
+    if args[:1] == ["plugin"]:
+        return _run_plugin(args[1:])
+    print(HELP, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

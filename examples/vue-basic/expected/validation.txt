@@ -1,0 +1,6 @@
+Expected validation:
+
+- ./brainpack spec validate passes from the repository root.
+- ./brainpack context --project-root examples/vue-basic --provider generic writes .brain/context/provider-context.json.
+- Generated provider context is valid JSON.
+

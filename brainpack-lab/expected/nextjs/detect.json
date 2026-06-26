@@ -1,0 +1,67 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Framework:Next.js:package.json",
+      "Framework:React:package.json",
+      "Platform:README:README.md",
+      "Programming language:JavaScript:package.json",
+      "Programming language:TypeScript:package.json"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "pages"
+    ],
+    "filesScanned": [
+      "README.md",
+      "package.json"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/nextjs"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "Next.js",
+      "reason": "next dependency found",
+      "source": "package.json",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Framework",
+      "name": "React",
+      "reason": "react dependency found",
+      "source": "package.json",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 90,
+      "kind": "Programming language",
+      "name": "JavaScript",
+      "reason": "package.json exists",
+      "source": "package.json",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "TypeScript",
+      "reason": "typescript dependency or tsconfig.json found",
+      "source": "package.json",
+      "status": "Detected"
+    }
+  ],
+  "hash": "f806d0595f85c987f7ef7ef3be2ff8906e5b61daf4662cf13f7c3c3cefad255a",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/nextjs",
+  "warnings": []
+}

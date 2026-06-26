@@ -1,0 +1,52 @@
+{
+  "name": "@brainpack/plugin-runtime",
+  "version": "0.1.1",
+  "description": "Local deterministic BrainPack plugin runtime for discovery, execution, and Knowledge Unit merge.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@brainpack/plugin-api": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git",
+    "directory": "packages/plugin-runtime"
+  },
+  "keywords": [
+    "brainpack",
+    "plugin",
+    "runtime",
+    "local-first"
+  ],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "src",
+    "tests"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}

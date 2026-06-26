@@ -1,0 +1,13 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Framework: Godot: Framework: Godot Status: Detected Confidence: 100 Source: project.godot Reason: project.godot exists\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] README.md: # Godot Lab\n- [context] Directory structure: dir:scenes file:README.md file:project.godot",
+  "contextId": "1f454c69003b3bc2488b58ec085a547106c7f3f916302ceb41cc7f091306d049",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "27289b24f25e433ba6db3c0881dd99f928d8411cee5d5541f5c42aaa26efda50",
+  "provider": "generic",
+  "unitIds": [
+    "ku_02abb94412d77723",
+    "ku_3a800073add7ed53",
+    "ku_46c4da5401e46fad",
+    "ku_735d8c5e47989bb1"
+  ]
+}

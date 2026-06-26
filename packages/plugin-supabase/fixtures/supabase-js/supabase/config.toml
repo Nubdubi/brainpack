@@ -1,0 +1,5 @@
+[api]
+enabled = true
+
+[auth]
+enabled = true

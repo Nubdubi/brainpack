@@ -1,0 +1,14 @@
+{
+  "content": "Provider: generic\nPurpose: BrainPack Lab Context\n\nPurpose: BrainPack Lab Context\n\nKnowledge Units:\n- [context] Platform: README: Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists\n- [context] Programming language: Rust: Programming language: Rust Status: Detected Confidence: 100 Source: Cargo.toml Reason: Cargo.toml exists\n- [context] README.md: # Rust Lab\n- [dependency] Cargo.toml: [package] name = \"rust-lab\" version = \"0.1.0\" edition = \"2021\"\n- [context] Directory structure: dir:src file:Cargo.toml file:README.md",
+  "contextId": "64de149c6d996e19c31b53c29a28f542f1b9ba2d5b39aca218d7b53b46eafc41",
+  "createdAt": "1970-01-01T00:00:00.000Z",
+  "id": "86c7d7cc6ce51a551479f9e12de0369f967f6d1d6ec0f4a75e1cab9474909fa1",
+  "provider": "generic",
+  "unitIds": [
+    "ku_3a800073add7ed53",
+    "ku_693b2090cf0cef40",
+    "ku_46c4da5401e46fad",
+    "ku_b49d1f4840e55a2c",
+    "ku_64d0e5418fbb3bb8"
+  ]
+}

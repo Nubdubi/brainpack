@@ -1,0 +1,58 @@
+{
+  "name": "@brainpack/cli",
+  "version": "0.1.1",
+  "description": "Official BrainPack command line interface package.",
+  "bin": {
+    "brainpack": "./brainpack"
+  },
+  "scripts": {
+    "build": "python3 -m py_compile brainpack",
+    "test": "python3 -m py_compile brainpack",
+    "typecheck": "python3 -m py_compile brainpack",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@brainpack/acceptance": "workspace:*",
+    "@brainpack/classifier": "workspace:*",
+    "@brainpack/detector": "workspace:*",
+    "@brainpack/extractor": "workspace:*",
+    "@brainpack/optimizer": "workspace:*",
+    "@brainpack/profiles": "workspace:*",
+    "@brainpack/plugin-api": "workspace:*",
+    "@brainpack/plugin-runtime": "workspace:*",
+    "@brainpack/pdk": "workspace:*",
+    "@brainpack/reference-engine": "workspace:*",
+    "@brainpack/sdk": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brainpack/brainpack.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "brainpack",
+    "cli",
+    "local-first"
+  ],
+  "author": "BrainPack Maintainers",
+  "license": "MIT",
+  "homepage": "https://github.com/brainpack/brainpack#readme",
+  "bugs": {
+    "url": "https://github.com/brainpack/brainpack/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "brainpack",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "src",
+    "tests"
+  ],
+  "exports": {
+    ".": "./brainpack"
+  }
+}

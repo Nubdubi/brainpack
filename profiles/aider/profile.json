@@ -1,0 +1,21 @@
+{
+  "id": "aider",
+  "name": "Aider",
+  "description": "Patch-focused profile prioritizing coding rules, tests, dependencies, and concise architecture.",
+  "priorityKnowledgeTypes": ["coding_rule", "testing", "dependency", "architecture", "decision", "security"],
+  "preferredContextSections": ["Coding Rules", "Testing", "Dependencies", "Architecture", "Security"],
+  "optimizationWeights": {
+    "coding_rule": 4,
+    "testing": 4,
+    "dependency": 3,
+    "architecture": 2,
+    "decision": 2
+  },
+  "compressionStrategy": "compact",
+  "ordering": "dependency",
+  "excludedKnowledgeTypes": ["memory", "prompt"],
+  "maximumContextBudget": {
+    "estimatedTokens": 8000,
+    "maxUnits": 55
+  }
+}

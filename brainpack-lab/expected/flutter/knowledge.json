@@ -1,0 +1,132 @@
+[
+  {
+    "confidence": 1,
+    "content": "Programming language: Dart\nStatus: Detected\nConfidence: 100\nSource: pubspec.yaml\nReason: pubspec.yaml exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "8cdcbaeecfede2df9bd7de6e55cca5743c0af1e8a22723a36a0ac8eb63f773b4",
+    "id": "ku_08971c790e30354b",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "pubspec.yaml",
+    "summary": "Programming language: Dart Status: Detected Confidence: 100 Source: pubspec.yaml Reason: pubspec.yaml exists",
+    "tags": [
+      "programming_language",
+      "dart"
+    ],
+    "title": "Programming language: Dart",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Platform: README\nStatus: Detected\nConfidence: 100\nSource: README.md\nReason: README.md exists",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "dbc5dbffdc019bd84b30e444ee098eea62cc76fe3afd1d07c2ac10ef0569c0ec",
+    "id": "ku_3a800073add7ed53",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "Platform: README Status: Detected Confidence: 100 Source: README.md Reason: README.md exists",
+    "tags": [
+      "platform",
+      "readme"
+    ],
+    "title": "Platform: README",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "# Flutter Lab",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "e3c1357ef57685c1fa128f7c806757c25e03f299e9919c17dd4559c598633c6e",
+    "id": "ku_46c4da5401e46fad",
+    "priority": 70,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "README.md",
+    "summary": "# Flutter Lab",
+    "tags": [
+      "readme-md"
+    ],
+    "title": "README.md",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "Framework: Flutter\nStatus: Detected\nConfidence: 100\nSource: pubspec.yaml\nReason: flutter section found",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "94680f088344043942ec8d90b2f93c80e5c33de381a5691a53c30da9e006acc7",
+    "id": "ku_62a14f5f82cc5e99",
+    "priority": 80,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "pubspec.yaml",
+    "summary": "Framework: Flutter Status: Detected Confidence: 100 Source: pubspec.yaml Reason: flutter section found",
+    "tags": [
+      "framework",
+      "flutter"
+    ],
+    "title": "Framework: Flutter",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "dir:android\ndir:ios\ndir:lib\nfile:README.md\nfile:pubspec.yaml",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "74b40f9d8fbda86f8afac7797e08f3657b7c0e8dec831dff1c4e953945826d52",
+    "id": "ku_62ef10d1649cb94a",
+    "priority": 40,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "directory",
+    "summary": "dir:android dir:ios dir:lib file:README.md file:pubspec.yaml",
+    "tags": [
+      "directory",
+      "structure"
+    ],
+    "title": "Directory structure",
+    "type": "context",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  },
+  {
+    "confidence": 1,
+    "content": "name: flutter_lab\ndependencies:\n  flutter:\n    sdk: flutter",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "dependencies": [],
+    "hash": "49e4862e459604bf2102e98e16cf2927fdec0366951ffc60a9bd583a338180eb",
+    "id": "ku_8f3e722ef3b32060",
+    "priority": 60,
+    "providerCompatibility": {},
+    "relatedUnits": [],
+    "scope": "project",
+    "source": "pubspec.yaml",
+    "summary": "name: flutter_lab dependencies: flutter: sdk: flutter",
+    "tags": [
+      "pubspec-yaml"
+    ],
+    "title": "pubspec.yaml",
+    "type": "dependency",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "version": "0.1.1"
+  }
+]

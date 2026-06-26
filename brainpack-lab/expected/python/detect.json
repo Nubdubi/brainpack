@@ -1,0 +1,40 @@
+{
+  "debug": {
+    "currentWorkingDirectory": "/Users/mac/Desktop/brainpack",
+    "detectionRulesTriggered": [
+      "Platform:README:README.md",
+      "Programming language:Python:requirements.txt/pyproject.toml"
+    ],
+    "detectorVersion": "0.1.1",
+    "filesIgnored": [
+      "main.py"
+    ],
+    "filesScanned": [
+      "README.md",
+      "pyproject.toml"
+    ],
+    "knowledgeUnitsGenerated": 0,
+    "resolvedProjectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/python"
+  },
+  "detections": [
+    {
+      "confidence": 100,
+      "kind": "Platform",
+      "name": "README",
+      "reason": "README.md exists",
+      "source": "README.md",
+      "status": "Detected"
+    },
+    {
+      "confidence": 100,
+      "kind": "Programming language",
+      "name": "Python",
+      "reason": "Python dependency file exists",
+      "source": "requirements.txt/pyproject.toml",
+      "status": "Detected"
+    }
+  ],
+  "hash": "c31229e3302d18df8f70f748a5bff5465a31af10082e88047826a7da19fbe5ad",
+  "projectRoot": "/Users/mac/Desktop/brainpack/brainpack-lab/projects/python",
+  "warnings": []
+}
